@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acquired Valuation Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0E3B2E;--l:#C6F25E;--n:#0A1A15;--li:#F4F1EA;--sa:#E9E4D8;--st:#D9D3C5;--sl:#4F5B56;--sg:#A9BDB4;--mi:#EAF0E4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--li);color:var(--n);font:15px/1.55 'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h3,h4,.big,.big2{font-family:'Geist',system-ui,sans-serif;font-weight:600;letter-spacing:-0.03em;margin:0}
+h1{font-size:34px;line-height:1.05}h3{font-size:20px;margin-bottom:10px}h4{font-size:16px;margin:18px 0 8px}
+a{color:var(--g)}
+.lab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sl)}
+.dk .lab{color:var(--sg)}
+.tiny{font-size:13px;color:var(--sl)}
+.dk{background:var(--g);color:var(--li)}
+.logo{font-family:'Geist',sans-serif;font-weight:700;letter-spacing:-0.035em;font-size:24px;display:inline-flex;align-items:baseline}
+.logo i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:var(--l);margin-left:.05em}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:baseline;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between;align-items:flex-start;flex-wrap:nowrap}.wrap{flex-wrap:wrap}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--g);color:var(--li);font:600 14px 'Instrument Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.btn.lime{background:var(--l);color:var(--n)}
+.btn.ghost-dk{background:transparent;color:var(--li);border:1.5px solid var(--sg)}
+.layout{display:grid;grid-template-columns:250px 1fr 300px;gap:24px;padding:24px;align-items:start}
+.side{position:sticky;top:90px}
+.search{width:100%;height:42px;border-radius:99px;border:1.5px solid var(--st);padding:0 16px;font:inherit;background:#fff;margin-bottom:12px}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid transparent;border-radius:18px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}
+.item b{display:block;font-family:'Geist',sans-serif;font-weight:600}.item span{display:block;font-size:12px;color:var(--sl)}.item em{color:#8A3B12;font-style:normal;font-weight:600}
+.item.on{border-color:var(--g)}
+.rail{position:sticky;top:90px}
+.rail-card{border-radius:24px;padding:22px}
+.rail-card .big{font-size:28px;line-height:1.1;margin:4px 0 14px}
+.rail-hl{background:var(--l);color:var(--n);border-radius:16px;padding:12px 14px;margin-bottom:14px}.rail-hl .lab{color:var(--g)}.big2{font-size:24px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(169,189,180,.25);font-size:14px}
+.kv span{color:var(--sl)}.dk .kv span{color:var(--sg)}
+.card .kv{border-color:var(--st)}
+.warn{background:var(--l);color:var(--n);border-radius:12px;padding:8px 12px;font-size:13px;margin:12px 0 0}
+.rail .tiny{color:var(--sg);margin:12px 0 0}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.vhead .f.mini{margin:0;min-width:160px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:0;background:transparent;padding:9px 16px;border-radius:99px;font:600 14px 'Instrument Sans',system-ui,sans-serif;color:var(--sl);cursor:pointer}
+.tabs button.on{background:var(--g);color:var(--li)}
+.card{background:#fff;border-radius:24px;padding:24px;margin-bottom:18px}
+.dkcard{background:var(--g);color:var(--li)}.dkcard .f span{color:var(--sg)}.dkcard input{background:transparent;color:var(--li);border-color:var(--sg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px}
+.f{display:block;margin-bottom:14px}.f span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.f small{display:block;color:var(--sl);font-size:12px;margin-top:4px}
+input,select,textarea{font:inherit;color:inherit}
+.f input,.f select,.f textarea,.pre{width:100%;border:1.5px solid var(--st);border-radius:14px;background:#fff;min-height:42px;padding:8px 12px}
+.f textarea{resize:vertical;line-height:1.5}
+.pre{display:flex;align-items:center;padding:0 12px;gap:6px}.pre input{border:0;padding:0;min-height:40px;outline:none;flex:1;min-width:0;background:transparent}.pre i{font-style:normal;color:var(--sl)}
+.f input:focus,.f select:focus,.f textarea:focus,.pre:focus-within{outline:2px solid var(--g);outline-offset:0}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0 14px;font-size:14px;font-weight:600;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--g)}
+.calc{background:var(--mi);border-radius:16px;padding:12px 16px;margin-top:8px}.calc div{display:flex;justify-content:space-between;padding:4px 0}.calc .tot{font-weight:600;border-top:1px solid var(--g);margin-top:4px;padding-top:8px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid var(--st);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sl);font-weight:500}
+.tbl tr.tot td{font-weight:600;border-top:1.5px solid var(--n)}
+.tbl.inputs input,.tbl.inputs select{width:100%;min-width:96px;border:1.5px solid var(--st);border-radius:10px;padding:6px 8px;text-align:right;background:#fff}
+.tbl.inputs td:first-child input{text-align:left;min-width:180px}.tbl.inputs input.yr{text-align:center;font-family:'JetBrains Mono',monospace}
+.tbl.mt input.s{width:52px;min-width:0;text-align:center;padding:4px}.tbl.mt td{vertical-align:top}.tbl.mt tr.edited td:first-child b{color:#8A3B12}
+.tbl.comps tr.off td{opacity:.4}
+.nowrap{white-space:nowrap}
+.x{border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--sl);width:32px;height:32px}
+.chip{border:1.5px solid var(--st);background:#fff;border-radius:99px;padding:7px 14px;font:600 13px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;margin:10px 6px 0 0}
+.mini-btn{border:1.5px solid var(--st);background:#fff;border-radius:99px;padding:5px 12px;font:600 12px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;margin-left:4px}
+.mini-btn.on{background:var(--g);color:var(--li);border-color:var(--g)}
+.fac{border-bottom:1px solid var(--st);padding:12px 0}.fac-h{display:flex;justify-content:space-between;gap:10px}.fac-h span{font-family:'JetBrains Mono',monospace;font-size:13px}
+.fac-r{display:flex;gap:14px;align-items:center}.fac-r input[type=range]{flex:1;accent-color:var(--g)}.fac-r .chk{margin:0}
+.fac .note{width:100%;border:1.5px solid var(--st);border-radius:10px;padding:6px 10px;font-size:13px}
+.note-box{background:var(--mi);border-radius:16px;padding:14px 16px;margin-top:12px}.note-box p{margin:6px 0}
+.stat-line{margin:6px 0 0}
+details.add{margin-top:14px}details.add summary{cursor:pointer;font-weight:600}details.add form{margin-top:12px}
+.grid3 .f .btn{width:100%}
+.home h1{font-size:44px;margin:8px 0 20px}.steps{padding-left:20px}.steps li{margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(40px);background:var(--n);color:var(--li);padding:12px 20px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#modal{display:none}#modal.on{display:block}
+.mbg{position:fixed;inset:0;background:rgba(10,26,21,.55);z-index:30}
+.mbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:24px;z-index:31;width:min(520px,92vw);max-height:92vh;overflow:auto}
+.mbox.wide{width:min(1100px,96vw);height:92vh;display:flex;flex-direction:column}
+.pv{width:100%;flex:1;border:1.5px solid var(--st);border-radius:16px;margin-top:12px;min-height:300px}
+.mk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.mk-head h3{margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--mi);color:var(--g);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--g)}
+.pill.sold{background:var(--g);color:var(--li)}.pill.sold:before{background:var(--l)}
+.pill.old{background:#F3E6DC;color:#8A3B12;margin-left:6px}.pill.old:before{background:#8A3B12}
+.pill.soft{background:var(--sa);color:var(--sl)}.pill.soft:before{background:var(--sl)}
+.mk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 4px}
+.mk-stats div{background:var(--li);border-radius:16px;padding:12px 16px}.mk-stats b{display:block;font-family:Geist,sans-serif;font-weight:600;font-size:26px;letter-spacing:-.02em;margin-top:2px}
+.mk-sum{border-top:1px solid var(--st);margin-top:18px;padding-top:16px}.mk-sum p{margin:8px 0;max-width:760px}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.src a{font-size:12px;text-decoration:none;border:1.5px solid var(--st);border-radius:99px;padding:4px 12px;color:var(--g)}
+h3.grp{margin:22px 4px 10px;font-size:18px}h3.grp span,.grp-d summary span{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--sl);margin-left:6px}
+.grp-d{margin:18px 0}.grp-d summary{cursor:pointer;font-family:Geist,sans-serif;font-weight:600;font-size:18px;padding:4px 4px 10px}
+.comp{background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:12px;border:1.5px solid transparent}
+.comp.yes{border-color:var(--g)}.comp.no{opacity:.55}
+.comp-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.comp-id h4{font-size:17px;margin:10px 0 4px;line-height:1.3}.meta{font-size:13px;color:var(--sl)}.meta a{color:var(--g)}
+.seg{display:inline-flex;background:var(--li);border-radius:99px;padding:3px;flex-shrink:0;align-items:center}
+.seg button{border:0;background:transparent;border-radius:99px;padding:8px 16px;font:600 13px 'Instrument Sans',system-ui,sans-serif;color:var(--sl);cursor:pointer;min-height:36px}
+.seg button.on{background:var(--g);color:var(--li)}
+.comp-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--st)}
+.comp-nums b{display:block;font-family:Geist,sans-serif;font-weight:600;font-size:20px;letter-spacing:-.02em;margin-top:2px}
+.comp-note{font-size:13px;color:var(--sl);margin:12px 0 0;max-width:760px}
+details.card.add summary{font-weight:600}
+@media(max-width:760px){.mk-stats,.comp-nums{grid-template-columns:1fr 1fr}.comp-top{flex-direction:column}}
+.neg{color:#8A3B12}
+svg{max-width:100%}
+@media(max-width:1180px){.layout{grid-template-columns:220px 1fr}.rail{grid-column:1/-1;position:static;order:-1}.side{position:static}}
+@media(max-width:760px){.layout{grid-template-columns:1fr;padding:14px}.grid2,.grid3{grid-template-columns:1fr}.row.between{flex-wrap:wrap}h1{font-size:28px}.top{position:static}}
+</style></head><body><div id="app"></div>
+<script>/* Acquired industry multiples library. Research compiled 20 Nov 2026.
+   eb: EV / normalised EBITDA ranges by size band [under $500k, $500k to $1m, $1m to $5m].
+   sde: owner earnings (SDE / PEBITDA) range. rev: revenue or fee multiple where the market prices on it.
+   These are Acquired's working ranges, set from the sources listed. Edit in the Multiples tab. */
+const SOURCES={
+ S1:{t:'Oliver Group, EBITDA multiples by industry in Australia (July 2026 edition)',u:'https://olivergroup.com.au/insights/ebitda-multiples-by-industry-australia/'},
+ S2:{t:'Benchmark Business Sales, State of the Market Q1 2026 (sold data, ROI by business type)',u:'https://www.benchmarkbusiness.com.au/wp-content/uploads/2026/03/Meaning-Business-Newsletter-Q1-2026.pdf'},
+ S3:{t:'BusinessForSale.com.au, small business multiples by industry (owner earnings)',u:'https://www.businessforsale.com.au/business-valuation-calculator'},
+ S4:{t:'New Chapter Business Sales, Australian sales data by industry',u:'https://newchapterbusinesssales.com.au/australian-business-valuation-multiples/'},
+ S5:{t:'DMY, accounting practice sales market data (May 2026, 30 sales)',u:'https://dmy.sites.arosoftware.com/latest-market-data---may-2026'},
+ S6:{t:'Glenclair, business acquisition multiples in Australia, 2026 market update',u:'https://www.glenclair.com.au/resources/market-updates/business-acquisition-multiples-2026'},
+ S7:{t:'Expert Business Valuations, valuation multiples by industry Australia 2026',u:'https://expertbusinessvaluations.com.au/business-valuation-multiples-by-industry-australia/'},
+ S8:{t:'Money Management, how to value a financial planning practice',u:'https://www.moneymanagement.com.au/how-value-financial-planning-practice-2024'},
+ S9:{t:'Bsale, insights into the small business market (AIBB Bizstats analysis)',u:'https://bsale.com.au/article-display/some-insights-into-the-small-business-market,1441'}
+};
+const IND={
+ 'Trades: plumbing, electrical, HVAC':{g:'Trades and construction',eb:[[1.5,2.5],[2.0,3.0],[3.0,4.5]],sde:[1.7,3.0],rev:null,src:['S1','S2','S6'],note:'Maintenance contracts and a licensed manager push to the top. Benchmark sold data: electrical and plumbing 33% to 60% ROI on owner earnings.'},
+ 'Construction and building':{g:'Trades and construction',eb:[[1.5,2.5],[2.0,3.0],[3.0,4.0]],sde:[1.5,3.0],rev:null,src:['S1','S2','S3'],note:'Project work and WIP risk keep multiples lower than service trades. Check work in progress and retentions.'},
+ 'Home services: pool, pest, landscaping':{g:'Trades and construction',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.0,2.5],rev:null,src:['S2','S3'],note:'Route density and recurring service agreements drive value.'},
+ 'Cleaning and facilities services':{g:'Business services',eb:[[1.5,2.5],[2.5,3.5],[3.0,4.0]],sde:[1.3,2.5],rev:null,src:['S2','S3','S4'],note:'Contract quality matters more than size. Facilities management 25% to 33% ROI on EBITDA (Benchmark).'},
+ 'Security services':{g:'Business services',eb:[[2.0,3.0],[2.5,3.5],[3.0,4.0]],sde:[2.0,3.0],rev:null,src:['S2'],note:'Contract terms, licences and award compliance are checked closely.'},
+ 'Labour hire and recruitment':{g:'Business services',eb:[[2.0,3.0],[2.5,3.5],[3.0,4.0]],sde:[1.5,2.5],rev:null,src:['S2'],note:'Client concentration and licence status (QLD, VIC, SA) are key.'},
+ 'Business services: B2B outsourced':{g:'Business services',eb:[[2.5,3.5],[3.0,4.0],[3.5,5.0]],sde:[1.5,3.0],rev:null,src:['S6','S1'],note:'Recurring monthly clients lift the multiple.'},
+ 'Marketing and advertising agency':{g:'Business services',eb:[[1.5,2.5],[2.0,3.0],[3.0,4.0]],sde:[1.7,2.5],rev:null,src:['S2','S3'],note:'Retainers versus project fees, and founder dependence, decide the range.'},
+ 'Equipment hire':{g:'Business services',eb:[[2.0,3.0],[2.5,3.5],[3.0,4.5]],sde:[1.5,3.0],rev:null,src:['S2','S3'],note:'Fleet age and replacement capex must be allowed for.'},
+ 'Professional services: consulting, engineering, legal':{g:'Professional services',eb:[[2.5,3.5],[3.0,4.5],[4.0,6.0]],sde:[1.5,3.0],rev:null,src:['S1','S6'],note:'Partner and key person dependence is the main discount.'},
+ 'Accounting practice':{g:'Professional services',eb:[[3.0,4.0],[3.5,5.0],[4.0,6.0]],sde:[2.5,3.5],rev:[0.95,1.35],revBasis:'recurring fees',src:['S5','S2'],note:'Mostly priced on recurring fees. DMY May 2026: metro average 121 cents per dollar (126c over $1m fees, 113c under), regional 108c, range 95c to 135c. Retention averages 16% over 12 months.'},
+ 'Financial planning practice':{g:'Professional services',eb:[[3.5,4.5],[4.0,5.0],[4.5,5.5]],sde:[2.5,3.5],rev:[2.0,3.0],revBasis:'recurring revenue',src:['S8','S7'],note:'Priced on recurring revenue. Some lenders cap lending at 2.5x recurring revenue. Client age and payment terms move the multiple.'},
+ 'Insurance and mortgage broking':{g:'Professional services',eb:[[3.0,4.0],[3.5,4.5],[4.0,5.5]],sde:[2.0,3.0],rev:null,src:['S3','S7'],note:'Specialist area: usually priced on trail or renewal commissions. Get a specialist view on the commission book.'},
+ 'Real estate and property management':{g:'Professional services',eb:[[3.0,4.0],[3.0,4.0],[3.5,4.5]],sde:[2.0,3.0],rev:null,src:['S2'],note:'Rent rolls trade on a multiple of management income. Benchmark: 25% to 33% ROI on EBITDA.'},
+ 'IT and managed services':{g:'Technology',eb:[[3.0,4.0],[3.5,5.0],[4.5,6.5]],sde:[2.5,4.0],rev:null,src:['S1','S2','S3'],note:'Contracted monthly recurring revenue is the main driver.'},
+ 'Software and SaaS':{g:'Technology',eb:[[4.0,6.0],[4.5,7.0],[5.0,8.0]],sde:[3.0,5.0],rev:[1.0,3.0],revBasis:'annual recurring revenue',src:['S7','S3'],note:'Small SaaS often priced on ARR with churn and growth adjustments. Low confidence: get a specialist view.'},
+ 'Online retail and ecommerce':{g:'Retail',eb:[[2.5,3.5],[3.0,4.0],[3.5,4.5]],sde:[1.5,2.5],rev:null,src:['S2','S3'],note:'Channel dependence (marketplaces, paid ads) and stock turn matter.'},
+ 'Retail: general':{g:'Retail',eb:[[1.5,2.5],[2.0,3.0],[2.5,4.0]],sde:[1.0,2.0],rev:null,src:['S1','S3','S6'],note:'Lease terms and stock levels drive the price. Stock is added at value.'},
+ 'Liquor store':{g:'Retail',eb:[[2.5,3.5],[3.0,4.0],[3.5,4.5]],sde:[3.0,3.5],rev:null,src:['S3'],note:'Licence value supports higher owner-earnings multiples.'},
+ 'Supermarket and grocery':{g:'Retail',eb:[[2.0,3.0],[2.5,3.5],[3.0,4.0]],sde:[1.7,3.5],rev:null,src:['S2','S3'],note:'Small stores 50% to 60% ROI, large stores 25% to 35% (Benchmark).'},
+ 'Post office and newsagency':{g:'Retail',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.2,3.5],rev:null,src:['S2','S4'],note:'Licensed post offices 2.75x to 3.5x owner earnings; newsagencies 1.2x to 2.7x.'},
+ 'Cafe and coffee shop':{g:'Hospitality',eb:[[1.5,2.5],[2.0,3.0],[2.5,4.0]],sde:[1.0,2.0],rev:null,src:['S1','S2','S3'],note:'Owner hours and lease terms dominate. Benchmark: 50% to 100% ROI on owner earnings.'},
+ 'Restaurant and bar':{g:'Hospitality',eb:[[1.5,2.5],[2.0,3.0],[2.5,4.0]],sde:[1.0,2.0],rev:null,src:['S1','S2','S3'],note:'Liquor licence, lease and chef dependence are the main risks.'},
+ 'Takeaway and food franchise':{g:'Hospitality',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.0,2.0],rev:null,src:['S2','S3'],note:'Franchise approval and remaining term are conditions of sale.'},
+ 'Bakery and catering':{g:'Hospitality',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.0,2.0],rev:null,src:['S2','S3'],note:'Wholesale accounts can lift value above retail-only operators.'},
+ 'Accommodation: leasehold motel, caravan park':{g:'Hospitality',eb:[[3.0,4.5],[4.0,5.5],[5.0,6.7]],sde:[2.0,4.3],rev:null,src:['S4','S2','S7'],note:'Lease length and occupancy. Caravan parks 2.0x to 4.3x PEBITDA, 5.0x to 6.7x EBITDA at scale.'},
+ 'Manufacturing and engineering':{g:'Industrial',eb:[[2.5,3.5],[3.0,4.5],[4.0,5.5]],sde:[1.75,3.0],rev:null,src:['S1','S2','S3'],note:'Plant condition, customer spread and capex needs.'},
+ 'Wholesale and distribution':{g:'Industrial',eb:[[2.0,3.0],[2.5,4.0],[3.5,5.0]],sde:[1.5,4.0],rev:null,src:['S1','S2','S3'],note:'Supplier agreements and exclusivity are critical. Stock added at value.'},
+ 'Transport and logistics':{g:'Industrial',eb:[[2.0,3.0],[2.5,3.5],[3.5,5.0]],sde:[1.0,3.0],rev:null,src:['S1','S2','S3'],note:'Fleet age and contract terms. Courier runs trade lower (50% to 100% ROI).'},
+ 'Automotive: mechanical and repairs':{g:'Industrial',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.0,2.0],rev:null,src:['S2','S3'],note:'Fleet and insurer accounts lift value; owner-mechanic dependence lowers it.'},
+ 'Waste and environmental services':{g:'Industrial',eb:[[2.5,3.5],[3.0,4.0],[3.5,5.0]],sde:[2.0,3.0],rev:null,src:['S2'],note:'Council and commercial contracts, licences and EPA compliance.'},
+ 'Agriculture and agribusiness':{g:'Industrial',eb:[[3.0,4.0],[3.0,4.5],[3.5,4.5]],sde:[1.0,2.5],rev:null,src:['S6','S3'],note:'Seasonality and land tenure. Freehold valued separately.'},
+ 'Healthcare: medical, dental, allied health':{g:'Health and care',eb:[[3.0,4.5],[4.0,5.5],[5.0,7.0]],sde:[2.0,4.5],rev:null,src:['S1','S3','S6'],note:'Practitioner dependence is the main risk. Multi-site groups trade higher.'},
+ 'Childcare centre':{g:'Health and care',eb:[[2.9,3.6],[3.5,4.5],[4.0,5.0]],sde:[1.75,3.5],rev:null,src:['S4','S2','S3'],note:'Licensed places, occupancy and lease. $400k EBITDA centres 2.9x to 3.6x; $1m centres 4.0x to 4.5x.'},
+ 'NDIS and home care':{g:'Health and care',eb:[[2.5,3.5],[3.0,4.0],[3.5,4.5]],sde:[1.0,2.0],rev:null,src:['S2','S3'],note:'Registration, audit history and funding policy risk.'},
+ 'Gym and fitness':{g:'Health and care',eb:[[2.3,3.0],[2.5,3.5],[3.0,4.0]],sde:[1.7,2.5],rev:null,src:['S4','S3'],note:'Member numbers, churn and lease. Managed gyms 2.3x to 3.0x EBITDA.'},
+ 'Hair, beauty and personal care':{g:'Health and care',eb:[[1.5,2.5],[2.0,3.0],[2.5,3.5]],sde:[1.0,1.5],rev:null,src:['S2','S3'],note:'Stylist loyalty follows people, not the business. Cosmetic clinics trade higher.'},
+ 'Education and training (RTO, tutoring)':{g:'Health and care',eb:[[2.5,3.5],[3.0,4.0],[3.5,5.0]],sde:[2.0,3.5],rev:null,src:['S2','S3'],note:'RTO registration and scope transfer are critical conditions.'},
+ 'Other':{g:'Other',eb:[[2.0,3.0],[2.5,3.5],[3.0,4.5]],sde:[1.0,2.5],rev:null,src:['S9','S1'],note:'Bizstats analysis: about 70% of owner-earnings sales under $2m sit between 1x and 3x; EBITDA sales over $2m mostly 2x to 5x.'}
+};
+const FACTORS=[
+ ['owner','Owner dependence','Can the business run without the owner?'],
+ ['recurring','Recurring revenue','Share of revenue on contracts, retainers or repeat accounts'],
+ ['concentration','Customer concentration','Largest customer share of revenue'],
+ ['trend','Earnings trend','Direction of earnings over three years'],
+ ['lease','Lease security','Years left on the premises lease, including options'],
+ ['systems','Systems and reporting','Quality of accounts, software and reporting'],
+ ['keyperson','Key person and licensing','Licences, accreditations or relationships held by one person'],
+ ['size','Size of earnings','The size band already sets the base; adjust only for extremes'],
+ ['history','Operating history','Years trading and length of clean records'],
+ ['circumstances','Sale circumstances and terms','Handover, vendor finance, timing pressure']
+];
+const DOCS=[
+ ['pl','P&L and balance sheet, 3 years'],['tax','Tax returns, 3 years'],['bank','Bank statements, 12 months'],['bas','BAS statements'],
+ ['ytd','Year to date accounts'],['oneoff','List of one-off and personal expenses'],['debtors','Aged debtors and creditors'],
+ ['stock','Stock breakdown'],['revcust','Revenue by customer'],['revsvc','Revenue by service or product'],['staff','Staff list with roles, pay and start dates'],
+ ['lease','Premises lease'],['equip','Equipment and vehicle list'],['asic','ASIC extract'],['licences','Licences and permits']
+];
+</script><script>/* ---------- Valuation engine ---------- */
+const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const rd=(n,s)=>Math.round(n/(s||5000))*(s||5000);
+function newId(){return 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function blankValuation(mode){
+ const y=new Date().getFullYear(),m=new Date().getMonth();const fy=(m>=6?y+1:y)-1; // last completed FY
+ const yrs=[fy-2,fy-1,fy].map(v=>'FY'+String(v).slice(2));
+ const f={};FACTORS.forEach(([k])=>f[k]={v:0,note:'',auto:true});
+ return {id:newId(),created:Date.now(),updated:Date.now(),mode:mode||'quick',status:'Draft',
+  biz:{name:'',website:'',owner:'',email:'',industry:'Trades: plumbing, electrical, HVAC',state:'VIC',location:'',years:10,staff:5,desc:'',reason:'Retirement',structure:'Asset sale',premises:'Leased'},
+  quick:{revenue:0,netProfit:0,dep:0,interest:0,ownerPay:0,oneOff:0,hours:45,manager:false,recurring:30,topCust:15,trend:'flat',leaseYears:5,records:'ok',plant:0,stock:0},
+  terms:{hoped:0,timing:'Within 6 months',handoverWeeks:8,stayOn:false,stayMonths:0,vfPct:0,vfYears:3,vfRate:8,earnoutPct:0,earnoutMonths:12,keepStake:false,urgent:false,notes:''},
+  fin:{years:yrs,revenue:[0,0,0],cogs:[0,0,0],wages:[0,0,0],ownerPay:[0,0,0],rent:[0,0,0],other:[0,0,0],dep:[0,0,0],int:[0,0,0]},
+  adj:[],mgrSalary:110000,mgrNeeded:true,weighting:'weighted',
+  factors:f,baseOverride:null,sdeOverride:null,methodW:{fme:60,comps:25,sde:15},
+  assets:{plant:0,stock:0,netAssets:0,leave:0,setup:0,capex:0},
+  dcf:{growth:3,rate:30,tg:2},
+  priceOverride:null,
+  deal:{lvr:60,rate:8.5,term:7,deposit:0},
+  docs:{},calls:'',
+  report:{sections:{},password:'',preparedBy:'John Mayers, CEO, Acquired',client:''}
+ };
+}
+function weightPick(a,mode){if(mode==='latest')return a[2];if(mode==='average')return (a[0]+a[1]+a[2])/3;return (a[0]*1+a[1]*2+a[2]*3)/6}
+function bandIdx(e){return e<500000?0:e<1000000?1:2}
+/* Interpolate the industry range between band centres so value moves smoothly across $500k and $1m. */
+function rngAt(I,e){const A=[250000,750000,2500000];if(e<=A[0])return I.eb[0].slice();if(e>=A[2])return I.eb[2].slice();const j=e<A[1]?0:1,t=(e-A[j])/(A[j+1]-A[j]);return [0,1].map(k=>Math.round((I.eb[j][k]+(I.eb[j+1][k]-I.eb[j][k])*t)*100)/100)}
+function indOf(V){return MULTS[V.biz.industry]||MULTS['Other']}
+function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),h=Math.floor(s.length/2);return s.length%2?s[h]:(s[h-1]+s[h])/2}
+
+/* Suggested factor scores from the inputs. Broker can override any of them. */
+function suggestFactors(V,C){
+ const q=V.quick,t=V.terms,s={};
+ const hours=num(q.hours),mgr=!!q.manager;
+ s.owner=mgr?0.15:hours>=55?-0.5:hours>=45?-0.3:hours>=35?-0.15:0;
+ const r=num(q.recurring);s.recurring=r>=70?0.25:r>=50?0.15:r>=30?0.05:r>=15?0:-0.15;
+ const tc=num(q.topCust);s.concentration=tc<=10?0.05:tc<=20?0:tc<=30?-0.2:tc<=45?-0.4:-0.6;
+ if(V.mode==='full'&&C&&C.adjE[0]>0){const g=Math.pow(Math.max(C.adjE[2],1)/C.adjE[0],0.5)-1;s.trend=g>0.15?0.2:g>0.05?0.1:g>-0.03?0:g>-0.1?-0.2:-0.4}
+ else s.trend=q.trend==='growing'?0.1:q.trend==='declining'?-0.3:0;
+ const ly=num(q.leaseYears);s.lease=V.biz.premises==='Not needed'||V.biz.premises==='Freehold, sold separately'?0:ly>=8?0.1:ly>=4?0:ly>=2?-0.15:-0.3;
+ s.systems=q.records==='clean'?0.05:q.records==='poor'?-0.3:0;
+ s.keyperson=V.factors.keyperson.auto?0:V.factors.keyperson.v;
+ s.size=0;
+ const y=num(V.biz.years);s.history=y>=15?0.1:y>=8?0.05:y>=5?0:y>=3?-0.1:-0.3;
+ let c=0;if(t.urgent)c-=0.3;if(num(t.handoverWeeks)>=12||(t.stayOn&&num(t.stayMonths)>=3))c+=0.05;if(num(t.vfPct)>=20)c+=0.05;if(num(t.earnoutPct)>0)c+=0.05;s.circumstances=Math.round(c*100)/100;
+ return s;
+}
+
+function calc(V){
+ const q=V.quick,full=V.mode==='full',I=indOf(V);
+ let rev,np,sdeY,adjE,ownerPay,dep,int,netP;
+ const mgr=V.mgrNeeded?num(V.mgrSalary):0;
+ const adjSum=[0,1,2].map(i=>V.adj.reduce((t,a)=>t+(a.sign<0?-1:1)*num(a.vals[i]),0));
+ if(full){
+  const F=V.fin;rev=F.revenue.map(num);
+  netP=[0,1,2].map(i=>rev[i]-num(F.cogs[i])-num(F.wages[i])-num(F.ownerPay[i])-num(F.rent[i])-num(F.other[i])-num(F.dep[i])-num(F.int[i]));
+  sdeY=[0,1,2].map(i=>netP[i]+num(F.dep[i])+num(F.int[i])+num(F.ownerPay[i])+adjSum[i]);
+ }else{
+  rev=[0,0,num(q.revenue)];netP=[0,0,num(q.netProfit)];
+  const s=num(q.netProfit)+num(q.dep)+num(q.interest)+num(q.ownerPay)+num(q.oneOff);sdeY=[s,s,s];
+ }
+ adjE=sdeY.map(s=>s-mgr);
+ const wmode=full?V.weighting:'latest';
+ const fme=weightPick(adjE,wmode),sdeM=weightPick(sdeY,wmode);
+ const C0={adjE};
+ // auto factors
+ const sug=suggestFactors(V,C0);
+ FACTORS.forEach(([k])=>{const f=V.factors[k];if(f.auto)f.v=sug[k]});
+ const band=bandIdx(fme),rng=rngAt(I,fme);
+ const base=V.baseOverride!=null&&V.baseOverride!==''?num(V.baseOverride):(rng[0]+rng[1])/2;
+ const rawSum=FACTORS.reduce((t,[k])=>t+num(V.factors[k].v),0);
+ const capW=(rng[1]-rng[0])/2+0.25,fsum=clamp(rawSum,-capW-0.5,capW),capped=fsum!==rawSum;
+ const mult=Math.max(0.5,base+fsum);
+ const sdeBase=(I.sde[0]+I.sde[1])/2,sdeMult=V.sdeOverride!=null&&V.sdeOverride!==''?num(V.sdeOverride):Math.max(0.5,sdeBase+fsum*0.6);
+ // comparables
+ const comps=(V._comps||[]).filter(c=>c.decision==='yes'&&num(c.price)>0&&num(c.earnings)>0&&!compStale(c));
+ const implied=comps.map(c=>{const m=num(c.price)/num(c.earnings);return {c,m,val:(c.basis==='SDE'?sdeM:fme)*m}});
+ const vC=implied.length?median(implied.map(x=>x.val)):null;
+ const vF=fme*mult,vS=sdeM*sdeMult;
+ let W=full?{...V.methodW}:{fme:70,comps:15,sde:15};
+ if(vC==null)W.comps=0;
+ const wt=(num(W.fme)+num(W.comps)+num(W.sde))||1;
+ const mid=fme>0?(vF*num(W.fme)+(vC||0)*num(W.comps)+vS*num(W.sde))/wt:0;
+ const spread=full?0.07:0.10;
+ const low=rd(mid*(1-spread)),high=rd(mid*(1+spread));
+ const ask=V.priceOverride?num(V.priceOverride):rd(mid*1.04);
+ const plant=full?num(V.assets.plant):num(q.plant),stock=full?num(V.assets.stock):num(q.stock);
+ // checks
+ const latestRev=rev[2];
+ const revCheck=I.rev&&latestRev?[latestRev*I.rev[0],latestRev*I.rev[1]]:null;
+ const cap=full?num(V.assets.capex)||weightPick((V.fin.dep||[0,0,0]).map(num),'average'):num(q.dep);
+ const g=num(V.dcf.growth)/100,r=num(V.dcf.rate)/100,tg=num(V.dcf.tg)/100;
+ let dcf=0,cf=fme-cap;for(let i=1;i<=5;i++){cf*= (1+g);dcf+=cf/Math.pow(1+r,i)}
+ dcf+= r>tg? (cf*(1+tg)/(r-tg))/Math.pow(1+r,5):0;
+ const entry=plant+stock+num(V.assets.setup);
+ const book=num(V.assets.netAssets);
+ const liq=Math.max(0,plant*0.5+stock*0.6-num(V.assets.leave));
+ const rot=[fme*2,fme*5];
+ const impliedMult=fme>0?mid/fme:0;
+ // indicative grade (draft scoring, lender sets the real criteria)
+ const clean=q.records==='clean'?100:q.records==='ok'?70:35;
+ const runs=clamp(Math.round(110-num(q.hours)*1.6+(q.manager?20:0)),0,100);
+ const pred=clamp(Math.round(num(q.recurring)*0.8+(30-Math.min(30,num(q.topCust)))*0.9),0,100);
+ const gavg=(clean+runs+pred)/3,grade=gavg>=80?'A':gavg>=65?'B':gavg>=50?'C':'D';
+ return {rawSum,capped,capW,I,full,rev,netP,sdeY,adjE,adjSum,mgr,fme,sdeM,band,rng,base,fsum,mult,sdeBase,sdeMult,comps:implied,vF,vC,vS,W,wt,mid:rd(mid),low,high,ask,walk:low,plant,stock,goodwill:ask-plant,revCheck,dcf,entry,book,liq,rot,impliedMult,margin:latestRev?adjE[2]/latestRev:0,grade,gscores:{clean,runs,pred},cap};
+}
+const LEND={A:.7,B:.6,C:.45,D:.3};
+function annual(P,rate,years){const i=rate/100/12,n=years*12;if(P<=0)return 0;return i?P*i/(1-Math.pow(1+i,-n))*12:P/years}
+function deals(V,C){
+ const P=C.ask,fee=Math.max(15000,P*0.075),t=V.terms,d=V.deal;
+ const lvr=Math.min(num(d.lvr),LEND[C.grade]*100);
+ const loan=P*lvr/100,loanAnn=annual(loan,num(d.rate),num(d.term));
+ const vfAmt=P*num(t.vfPct)/100,vfAnn=annual(vfAmt,num(t.vfRate),num(t.vfYears));
+ const eo=P*num(t.earnoutPct)/100;
+ const out=[
+  {k:'cash',name:'Cash buyer',settle:P,later:0,buyerCash:P,debt:0,ann:0,dscr:null,time:'30 to 60 days'},
+  {k:'loan',name:'Bank loan',settle:P,later:0,buyerCash:P-loan,debt:loan,ann:loanAnn,dscr:loanAnn?C.fme/loanAnn:null,time:'60 to 90 days, subject to finance',lvr}
+ ];
+ if(vfAmt>0){const bank=Math.min(P-vfAmt,P*lvr/100*0.85),bAnn=annual(bank,num(d.rate),num(d.term));out.push({k:'vf',name:'Bank loan plus vendor finance',settle:P-vfAmt,later:vfAmt,interest:vfAnn*num(t.vfYears)-vfAmt,buyerCash:P-vfAmt-bank,debt:bank+vfAmt,ann:bAnn+vfAnn,dscr:(bAnn+vfAnn)?C.fme/(bAnn+vfAnn):null,time:'60 to 90 days'})}
+ if(eo>0)out.push({k:'eo',name:'With an earn-out',settle:P-eo,later:eo,buyerCash:null,debt:null,ann:0,dscr:null,time:'Earn-out over '+num(t.earnoutMonths)+' months',contingent:true});
+ return {P,fee,out};
+}
+function autoNotes(V,C){
+ const q=V.quick,t=V.terms,b=V.biz,n={};
+ n.owner=q.manager?'A manager runs the day to day, so the business does not rely on the owner.':`The owner works about ${num(q.hours)} hours a week in the business${num(q.hours)>=45?', so a buyer must replace that time':''}.`;
+ n.recurring=`About ${num(q.recurring)}% of revenue is recurring or contracted.`;
+ n.concentration=`The largest customer is about ${num(q.topCust)}% of revenue.`;
+ if(V.mode==='full'&&C.adjE[0]>0){const g=Math.pow(Math.max(C.adjE[2],1)/C.adjE[0],0.5)-1;n.trend=`Adjusted EBITDA has ${g>=0.02?'grown':g<=-0.02?'fallen':'held steady'} ${Math.abs(g)>=0.02?'about '+Math.round(Math.abs(g)*100)+'% a year ':''}over three years.`}
+ else n.trend=q.trend==='growing'?'Earnings are growing.':q.trend==='declining'?'Earnings have declined recently.':'Earnings are steady.';
+ n.lease=b.premises==='Leased'?`About ${num(q.leaseYears)} years of lease tenure remain, including options.`:b.premises==='Not needed'?'The business does not depend on a premises lease.':'Premises are owned and handled separately.';
+ n.systems=q.records==='clean'?'Accounts are clean, reconciled and kept in accounting software.':q.records==='poor'?'Accounts need work before a buyer or lender will rely on them.':'Accounts are adequate but could be cleaner.';
+ n.keyperson='Licences and key relationships are reviewed in due diligence.';
+ n.size='The industry base already reflects the size of earnings.';
+ n.history=`${num(b.years)} years of trading history.`;
+ const c=[];if(t.urgent)c.push('a quick sale is needed');if(num(t.handoverWeeks))c.push(num(t.handoverWeeks)+' week handover');if(t.stayOn&&num(t.stayMonths))c.push('owner open to staying '+num(t.stayMonths)+' months');if(num(t.vfPct))c.push(num(t.vfPct)+'% vendor finance offered');if(num(t.earnoutPct))c.push(num(t.earnoutPct)+'% earn-out');
+ n.circumstances=c.length?'Planned sale: '+c.join(', ')+'.':'Planned sale with a standard handover.';
+ return n;
+}
+
+/* Comparables older than 2 years (by the YYYY-MM "when" field) don't feed the value. */
+const LOOKBACK_MONTHS=24;
+function compAge(c){const m=String(c.when||'').match(/^(\d{4})-(\d{2})/);if(!m)return null;const d=new Date();return (d.getFullYear()-+m[1])*12+(d.getMonth()+1-+m[2])}
+function compStale(c){const a=compAge(c);return a!=null&&a>LOOKBACK_MONTHS}
+</script><script>/* ---------- Client report ---------- */
+const $m=n=>(n<0?'-$':'$')+Math.round(Math.abs(n)).toLocaleString('en-AU');
+const $s=n=>{const a=Math.abs(n);return (n<0?'-':'')+(a>=1e6?'$'+(a/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'m':a>=1e3?'$'+Math.round(a/1e3)+'k':'$'+Math.round(a))};
+const x1=n=>(Math.round(n*100)/100).toFixed(2).replace(/0$/,'')+'x';
+const pc=n=>Math.round(n*100)+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const para=s=>String(s||'').split(/\n{2,}/).map(p=>p.trim()?`<p>${esc(p).replace(/\n/g,'<br>')}</p>`:'').join('');
+
+const IMPROVE={
+ owner:'Step back from the day to day and put a manager or 2IC in place. Write down how the business runs so a buyer can see it works without you.',
+ recurring:'Move more customers onto service agreements, retainers or contracts. Contracted revenue is the single biggest lift to a multiple.',
+ concentration:'Grow other accounts so no single customer is more than 20% of revenue, or put the largest customer on a written contract that transfers to a buyer.',
+ trend:'Show a stable or rising year before going to market. Buyers and lenders weigh the latest year most heavily.',
+ lease:'Secure a new lease or option so a buyer has at least five years of tenure. Lenders look for this.',
+ systems:'Reconcile the accounts monthly in Xero, MYOB or QuickBooks and keep personal costs out of the business.',
+ keyperson:'Move licences, supplier accounts and key relationships to a second person or nominee who stays with the business.',
+ size:'Grow earnings into the next size band. Larger earnings attract more buyers and a higher multiple.',
+ history:'Keep three full years of clean, consistent accounts in the same format.',
+ circumstances:'Allow time for a planned sale and offer a handover period. Offering some vendor finance widens the buyer pool.'
+};
+function indLabel(k){return k.includes(': ')?k.replace(': ',' (')+')':k}
+function factorRows(V,C){const an=autoNotes(V,C);return FACTORS.map(([k,label,help])=>({k,label,help,v:num(V.factors[k].v),note:(V.factors[k].note||'').trim()||an[k],dollars:num(V.factors[k].v)*C.fme}))}
+function defaultSections(V,C,D){
+ const b=V.biz,n=b.name||'The business',I=C.I,fr=factorRows(V,C);
+ const pos=fr.filter(f=>f.v>0).sort((a,b)=>b.v-a.v),neg=fr.filter(f=>f.v<0).sort((a,b)=>a.v-b.v);
+ return {
+  summary:`We estimate ${n} would most likely sell for between ${$m(C.low)} and ${$m(C.high)} on a going concern basis${C.stock?', plus stock at value':''}. We recommend an asking price of ${$m(C.ask)} and a walk-away price of ${$m(C.walk)}.\n\nThe value rests on maintainable earnings of ${$m(C.fme)} a year (EBITDA after a market wage for whoever runs the business), at ${x1(C.impliedMult)}. ${pos.length?'The strongest points are '+pos.slice(0,2).map(f=>f.label.toLowerCase()).join(' and ')+'.':''} ${neg.length?'The biggest drag on price is '+neg[0].label.toLowerCase()+'.':''}`,
+  business:`${n} has traded for ${num(b.years)} years from ${[b.location,b.state].filter(Boolean).join(', ')}, with ${num(b.staff)} staff. Industry: ${indLabel(b.industry)}.${b.desc?'\n\n'+b.desc:''}`,
+  industry:`Businesses in this sector (${b.industry}) with earnings of this size usually sell for ${x1(C.rng[0])} to ${x1(C.rng[1])} normalised EBITDA, or ${x1(I.sde[0])} to ${x1(I.sde[1])} owner earnings. ${I.note}`,
+  strengths:pos.map(f=>`${f.label}: ${f.note||f.help}`).join('\n'),
+  weaknesses:neg.map(f=>`${f.label}: ${f.note||f.help}`).join('\n'),
+  strategy:`We recommend a confidential sale through Acquired's private marketplace, with sealed bids from qualified buyers who have signed an NDA. The business name stays hidden until you approve each introduction.\n\nIndicative timeline: two to three weeks to prepare the listing and finance grade, six to ten weeks of marketing and bidding, then four to six weeks of due diligence and settlement.${num(V.terms.handoverWeeks)?' You have indicated a handover of '+num(V.terms.handoverWeeks)+' weeks'+(V.terms.stayOn&&num(V.terms.stayMonths)?' and are open to staying on for '+num(V.terms.stayMonths)+' months':'')+'.':''}${num(V.terms.vfPct)?' Offering '+num(V.terms.vfPct)+'% vendor finance will widen the pool of buyers who can fund the purchase.':''}`,
+  assumptions:['The financial statements provided are accurate and complete.','The business is sold as a going concern with plant and equipment included and stock added at value.','The premises lease, key contracts and licences can be transferred or renewed on similar terms.','Key staff stay with the business through the sale.','There is no material change in the industry, interest rates or lending conditions before sale.'].join('\n')
+ };
+}
+function sec(V,C,D,k){const s=V.report.sections||{},d=defaultSections(V,C,D);return (s[k]!=null&&String(s[k]).trim()!=='')?s[k]:d[k]}
+
+function footballSVG(V,C){
+ const rows=[];const I=C.I;
+ rows.push(['Capitalised earnings',Math.min(C.fme*C.rng[0],C.vF),Math.max(C.fme*C.rng[1],C.vF),C.vF]);
+ if(C.comps.length){const v=C.comps.map(x=>x.val);rows.push(['Comparable sales',Math.min(...v),Math.max(...v),C.vC])}
+ rows.push(['Owner earnings',C.sdeM*I.sde[0],C.sdeM*I.sde[1],C.vS]);
+ if(C.revCheck)rows.push(['Revenue multiple',C.revCheck[0],C.revCheck[1],null]);
+ if(C.dcf>0)rows.push(['Discounted cash flow',C.dcf*0.9,C.dcf*1.1,C.dcf]);
+ rows.push(['Rule of thumb, 2x to 5x',C.rot[0],C.rot[1],null]);
+ const all=rows.flatMap(r=>[r[1],r[2]]).concat([C.low,C.high]),mx=Math.max(...all)*1.08,mn=Math.max(0,Math.min(...all)*0.85);
+ const W=760,L=190,R=20,rowH=40,H=rows.length*rowH+50,xs=v=>L+(v-mn)/(mx-mn)*(W-L-R);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Value by method"><rect x="${xs(C.low)}" y="6" width="${xs(C.high)-xs(C.low)}" height="${H-40}" fill="#EAF0E4"/>`;
+ rows.forEach((r,i)=>{const y=14+i*rowH;s+=`<text x="0" y="${y+17}" font-size="13" fill="#4F5B56" font-family="Instrument Sans, sans-serif">${r[0]}</text><rect x="${xs(r[1])}" y="${y+4}" width="${Math.max(3,xs(r[2])-xs(r[1]))}" height="18" rx="9" fill="${i===0?'#0E3B2E':'#A9BDB4'}"/>`;if(r[3])s+=`<circle cx="${xs(r[3])}" cy="${y+13}" r="5" fill="#0A1A15"/>`});
+ const ty=H-22;[mn,(mn+mx)/2,mx].forEach(v=>{s+=`<text x="${xs(v)}" y="${ty+16}" font-size="11" fill="#4F5B56" text-anchor="middle" font-family="JetBrains Mono, monospace">${$s(v)}</text>`});
+ s+=`<line x1="${xs(C.mid)}" x2="${xs(C.mid)}" y1="4" y2="${H-36}" stroke="#0A1A15" stroke-dasharray="3 3"/></svg>`;
+ return s;
+}
+function reportCSS(){return `
+.rp{all:initial}
+.rp{display:block;font-family:'Instrument Sans',system-ui,sans-serif;color:#0A1A15;background:#F4F1EA;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.rp *{box-sizing:border-box}
+.rp h1,.rp h2,.rp h3,.rp .big{font-family:'Geist',system-ui,sans-serif;font-weight:600;letter-spacing:-0.03em;margin:0}
+.rp h1{font-size:clamp(40px,7vw,80px);line-height:.98}
+.rp h2{font-size:clamp(28px,4vw,44px);line-height:1.05;margin-bottom:20px}
+.rp h3{font-size:22px;line-height:1.2;margin:28px 0 10px}
+.rp p{margin:0 0 14px}
+.rp .lab{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4F5B56}
+.rp .dk .lab{color:#A9BDB4}
+.rp .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.rp .band{padding:80px 0}
+.rp .dk{background:#0E3B2E;color:#F4F1EA}
+.rp .night{background:#0A1A15;color:#F4F1EA}
+.rp .sand{background:#E9E4D8}
+.rp .hero{position:relative;overflow:hidden;padding:36px 0 96px}
+.rp .hero svg.circ{position:absolute;right:-180px;bottom:-220px;width:560px;height:560px}
+.rp .logo{font-family:'Geist',sans-serif;font-weight:700;letter-spacing:-0.035em;font-size:28px;display:inline-flex;align-items:baseline}
+.rp .logo i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#C6F25E;margin-left:.05em}
+.rp .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
+.rp .range{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px;position:relative}
+.rp .stat{background:#0A1A15;border:1px solid #0A1A15;border-radius:24px;padding:22px 26px;min-width:200px;flex:1}
+.rp .stat .big{font-size:clamp(30px,4vw,46px);line-height:1.05;margin-top:6px}
+.rp .stat.hl{background:#C6F25E;color:#0A1A15;border-color:#C6F25E}
+.rp .stat.hl .lab{color:#0E3B2E}
+.rp .card{background:#fff;border-radius:24px;padding:28px;margin-bottom:20px}
+.rp .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.rp table{width:100%;border-collapse:collapse;font-size:15px}
+.rp th,.rp td{text-align:right;padding:9px 8px;border-bottom:1px solid #D9D3C5;white-space:nowrap}
+.rp th:first-child,.rp td:first-child{text-align:left;white-space:normal}
+.rp th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#4F5B56;font-weight:500}
+.rp tr.tot td{font-weight:600;border-top:2px solid #0A1A15}
+.rp .tag{display:inline-flex;align-items:center;gap:8px;background:#EAF0E4;color:#0E3B2E;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;margin:0 8px 8px 0}
+.rp .tag:before{content:'';width:8px;height:8px;border-radius:50%;background:#0E3B2E}
+.rp .num{font-family:'Geist',sans-serif;font-weight:600;letter-spacing:-0.02em}
+.rp .pos{color:#0E3B2E}.rp .neg{color:#8A3B12}
+.rp ul.clean{list-style:none;padding:0;margin:0}
+.rp ul.clean li{padding:14px 0;border-bottom:1px solid #D9D3C5;display:flex;justify-content:space-between;gap:16px}
+.rp .toc{columns:2;gap:40px}
+.rp .toc a{color:inherit;text-decoration:none;display:block;padding:6px 0;border-bottom:1px solid rgba(169,189,180,.3)}
+.rp .small{font-size:14px;color:#4F5B56}
+.rp .dk .small{color:#A9BDB4}
+.rp a{color:#0E3B2E}
+.rp .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:99px;background:#C6F25E;color:#0A1A15;font-weight:600;text-decoration:none}
+.rp .scroll{overflow-x:auto}
+@media(max-width:640px){.rp .band{padding:56px 0}.rp .toc{columns:1}.rp .hero svg.circ{width:340px;height:340px;right:-140px;bottom:-160px}}
+@media print{.rp .band{padding:36px 0;break-inside:avoid}}
+`}
+function reportBody(V,C,D){
+ const b=V.biz,full=V.mode==='full',I=C.I,fr=factorRows(V,C),date=new Date(V.updated||Date.now()).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+ const S=k=>sec(V,C,D,k);
+ const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ let h=`<div class="rp">`;
+ // HERO
+ h+=`<section class="dk hero"><svg class="circ" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#C6F25E"/></svg><div class="wrap" style="position:relative">
+ <div class="nav"><span class="logo">Acquired<i></i></span><span class="lab">${full?'Valuation report':'Indicative valuation'} · ${esc(date)}</span></div>
+ <div class="lab">Prepared for ${esc(V.report.client||b.owner||'the owner')} · Confidential</div>
+ <h1 style="margin-top:14px">${esc(b.name||'Your business')}.</h1>
+ <p style="font-size:20px;max-width:640px;margin-top:20px;color:#A9BDB4">${full?'Our opinion of what your business would likely sell for today, how we got there and what would lift the price.':'A first look at what your business could sell for, based on the figures you shared with us.'}</p>
+ <div class="range"><div class="stat"><div class="lab">Likely sale range</div><div class="big">${$s(C.low)} to ${$s(C.high)}</div></div><div class="stat hl"><div class="lab">Recommended asking price</div><div class="big">${$s(C.ask)}</div></div><div class="stat"><div class="lab">Maintainable earnings</div><div class="big">${$s(C.fme)}</div></div></div>
+ <p class="small" style="margin-top:22px">${C.stock?'Plus stock at value, currently about '+$m(C.stock)+'. ':''}Figures are before our success fee and any tax.</p></div></section>`;
+ const secs=full?['Summary of conclusions','Scope and basis','The business','Industry and market','Information relied on','Financial analysis','Strengths and weaknesses','Areas for improvement','Valuation methods','From value to price','Ways the business could sell','Sale strategy and timing','Material assumptions','Qualifications']:['Summary','The business','Industry and market','How we valued it','What drives the value','What would lift the price','Ways the business could sell','Next steps','Qualifications'];
+ const id=t=>'s-'+t.toLowerCase().replace(/[^a-z]+/g,'-');
+ if(full){h+=`<section class="band"><div class="wrap"><div class="lab">Contents</div><h2 style="margin-top:10px">What's in this report.</h2><div class="toc">${secs.map((t,i)=>`<a href="#${id(t)}"><span class="lab" style="margin-right:12px">${String(i+1).padStart(2,'0')}</span>${t}</a>`).join('')}</div></div></section>`}
+ let bandAlt=0;const open=(t,head)=>{bandAlt++;return `<section class="band ${bandAlt%2?'sand':''}" id="${id(t)}"><div class="wrap"><div class="lab">${String(secs.indexOf(t)+1).padStart(2,'0')} · ${t}</div><h2 style="margin-top:10px">${head}</h2>`},close='</div></section>';
+ const T=secs[0];h+=open(T,'The short answer.')+`<div class="card">${para(S('summary'))}</div><div class="grid"><div class="card"><div class="lab">Likely range</div><div class="num" style="font-size:28px">${$m(C.low)} to ${$m(C.high)}</div></div><div class="card"><div class="lab">Asking price</div><div class="num" style="font-size:28px">${$m(C.ask)}</div></div><div class="card"><div class="lab">Walk-away price</div><div class="num" style="font-size:28px">${$m(C.walk)}</div></div></div>`+close;
+ if(full){h+=open('Scope and basis','What this report is.')+`<div class="card"><p><b>Purpose.</b> To set an asking price and sale strategy for ${esc(b.name)}. It is prepared for ${esc(V.report.client||b.owner||'the owner')} and may only be relied on by them.</p><p><b>Basis of value.</b> Likely sale price between a willing buyer and a willing seller, on a going concern basis, as an ${esc(b.structure.toLowerCase())}, with plant and equipment included and stock added at value. Valuation date ${esc(date)}.</p><p><b>Fees.</b> If you sell through Acquired, our success fee is 7.5% of the sale price, minimum $15,000, paid only on settlement. There is no upfront fee or retainer.</p><p><b>What it is not.</b> This is a broker's opinion of likely sale value. It is not a formal valuation under APES 225 and it is not financial, tax or legal advice.</p></div>`+close}
+ h+=open(full?'The business':'The business','What you have built.')+`<div class="card">${para(S('business'))}</div><div class="grid">${[['Industry',b.industry],['Location',b.location||b.state],['Years trading',num(b.years)],['Staff',num(b.staff)],['Latest revenue',$m(C.rev[2])],['Adjusted EBITDA margin',C.rev[2]?pc(C.margin):'n/a']].map(x=>`<div class="card" style="margin:0"><div class="lab">${x[0]}</div><div class="num" style="font-size:22px">${esc(x[1])}</div></div>`).join('')}</div>`+close;
+ // industry and market
+ const mk=V._market||{};const comps=(V._comps||[]).filter(c=>c.decision==='yes'&&!compStale(c));
+ h+=open('Industry and market','The market for businesses like yours.')+`<div class="card">${para(S('industry'))}${mk.summary?para(mk.summary):''}</div>`;
+ if(comps.length){h+=`<div class="card scroll"><h3 style="margin-top:0">Comparable businesses.</h3><table><tr><th>Business</th><th>Location</th><th>Date</th><th>Status</th><th>Price</th><th>Earnings</th><th>Multiple</th></tr>${comps.map(c=>`<tr><td>${esc(c.desc)}</td><td>${esc(c.location)}</td><td>${esc(c.date)}</td><td>${c.status==='sold'?'Sold':'Listed'}</td><td>${num(c.price)?$s(num(c.price)):'n/a'}</td><td>${num(c.earnings)?$s(num(c.earnings))+' '+(c.basis||''):'n/a'}</td><td>${num(c.price)&&num(c.earnings)?x1(num(c.price)/num(c.earnings)):'n/a'}</td></tr>`).join('')}</table><p class="small" style="margin-top:12px">Listed businesses show asking prices, which are usually above final sale prices. Details are from public listings and broker sale reports.</p></div>`}
+ h+=close;
+ if(full){const got=DOCS.filter(([k])=>V.docs[k]);h+=open('Information relied on','What we checked.')+`<div class="card"><ul class="clean">${DOCS.map(([k,l])=>`<li><span>${l}</span><span class="${V.docs[k]?'pos':'small'}">${V.docs[k]?'Received and reviewed':'Not provided'}</span></li>`).join('')}</ul>${V.calls?'<h3>Calls.</h3>'+para(V.calls):''}<p class="small" style="margin-top:14px">${got.length} of ${DOCS.length} items received. We have not audited the accounts.</p></div>`+close;
+  // financial analysis
+  const F=V.fin,yr=F.years,row=(l,a,cls)=>`<tr class="${cls||''}"><td>${l}</td>${a.map(v=>`<td>${$m(v)}</td>`).join('')}</tr>`;
+  h+=open('Financial analysis','The numbers behind the value.')+`<div class="card scroll"><table><tr><th></th>${yr.map(y=>`<th>${esc(y)}</th>`).join('')}</tr>${row('Revenue',C.rev)}${row('Reported net profit',C.netP)}${row('Add back depreciation',F.dep.map(num))}${row('Add back interest',F.int.map(num))}${row('Add back owner salary and super',F.ownerPay.map(num))}${V.adj.map(a=>row((a.sign<0?'Less ':'Add back ')+esc(a.label).toLowerCase(),a.vals.map(v=>(a.sign<0?-1:1)*num(v)))).join('')}${row('Owner earnings (SDE)',C.sdeY,'tot')}${C.mgr?row('Less market wage for a manager',[0,1,2].map(()=>-C.mgr)):''}${row('Adjusted EBITDA',C.adjE,'tot')}</table><p class="small" style="margin-top:12px">Maintainable earnings of ${$m(C.fme)} use a ${V.weighting==='weighted'?'1, 2, 3 weighting of the three years, giving the latest year most weight':V.weighting==='average'?'simple average of the three years':'latest year only'}.</p></div>`+close;
+ }
+ // strengths and weaknesses
+ const swHead=full?'Strengths and weaknesses':'What drives the value';
+ const sw=fr.filter(f=>Math.abs(f.v)>=0.05).sort((a,b)=>b.v-a.v);
+ h+=open(swHead,'What buyers will pay more for, and less.')+`<div class="card"><ul class="clean">${sw.map(f=>`<li><span><b>${f.label}.</b> ${esc(f.note||f.help)}</span><span class="num ${f.v>0?'pos':'neg'}">${f.v>0?'+':''}${$s(f.dollars)}</span></li>`).join('')||'<li>No major adjustments either way.</li>'}</ul><p class="small" style="margin-top:12px">Each amount is the effect on value of that factor moving the multiple, at maintainable earnings of ${$m(C.fme)}.</p></div>`+close;
+ const imp=fr.filter(f=>f.v<0.1&&f.k!=='size').map(f=>({...f,gain:(0.1-f.v)*C.fme})).sort((a,b)=>b.gain-a.gain).slice(0,5);
+ h+=open(full?'Areas for improvement':'What would lift the price','What would lift the price.')+`<div class="card"><ul class="clean">${imp.map(f=>`<li><span><b>${f.label}.</b> ${IMPROVE[f.k]}</span><span class="num pos">up to +${$s(f.gain)}</span></li>`).join('')}</ul><p class="small" style="margin-top:12px">Estimates assume the change is in place and visible in the accounts before going to market. Most take 3 to 12 months.</p></div>`+close;
+ // methods
+ h+=open(full?'Valuation methods':'How we valued it','How we got to the number.')+`<div class="card">${footballSVG(V,C)}<p class="small">Shaded band is the likely sale range. Dots mark each method's value; the dashed line is the blended value.</p></div><div class="grid"><div class="card"><h3 style="margin-top:0">Building the multiple.</h3><table><tr><td>Industry base for ${$s(C.fme)} earnings</td><td>${x1(C.base)}</td></tr>${fr.filter(f=>f.v).map(f=>`<tr><td>${f.label}</td><td class="${f.v>0?'pos':'neg'}">${f.v>0?'+':''}${f.v.toFixed(2)}</td></tr>`).join('')}${C.capped?`<tr><td>Limit to stay near the industry range</td><td class="neg">${(C.fsum-C.rawSum).toFixed(2)}</td></tr>`:''}<tr class="tot"><td>Multiple applied</td><td>${x1(C.mult)}</td></tr></table></div><div class="card"><h3 style="margin-top:0">Blending the methods.</h3><table><tr><th>Method</th><th>Value</th><th>Weight</th></tr><tr><td>Capitalised earnings</td><td>${$m(C.vF)}</td><td>${Math.round(num(C.W.fme)/C.wt*100)}%</td></tr>${C.vC!=null?`<tr><td>Comparable sales</td><td>${$m(C.vC)}</td><td>${Math.round(num(C.W.comps)/C.wt*100)}%</td></tr>`:''}<tr><td>Owner earnings, ${x1(C.sdeMult)} SDE</td><td>${$m(C.vS)}</td><td>${Math.round(num(C.W.sde)/C.wt*100)}%</td></tr><tr class="tot"><td>Blended value</td><td>${$m(C.mid)}</td><td></td></tr></table>${full?`<p class="small" style="margin-top:12px">Checks, not weighted: discounted cash flow ${$m(C.dcf)}${C.revCheck?', revenue multiple '+$s(C.revCheck[0])+' to '+$s(C.revCheck[1]):''}, cost to set up from scratch ${$m(C.entry)}, book value ${$m(C.book)}, liquidation ${$m(C.liq)}.</p>`:''}</div></div>`+close;
+ if(full){const sens=[-0.5,-0.25,0,0.25,0.5],ef=[0.9,1,1.1];
+  h+=open('From value to price','From value to an asking price.')+`<div class="grid"><div class="card"><table><tr><td>Blended value</td><td>${$m(C.mid)}</td></tr><tr><td>Plant and equipment included</td><td>${$m(C.plant)}</td></tr><tr><td>Goodwill and intangibles</td><td>${$m(C.goodwill)}</td></tr><tr class="tot"><td>Recommended asking price</td><td>${$m(C.ask)}</td></tr><tr><td>Plus stock at value</td><td>${$m(C.stock)}</td></tr><tr><td>Staff leave owed (adjusted at settlement)</td><td>${$m(num(V.assets.leave))}</td></tr></table></div><div class="card scroll"><h3 style="margin-top:0">Sensitivity.</h3><table><tr><th>Multiple</th>${ef.map(e=>`<th>Earnings ${e===1?'as is':(e>1?'+10%':'-10%')}</th>`).join('')}</tr>${sens.map(s=>`<tr><td>${x1(C.mult+s)}</td>${ef.map(e=>`<td>${$s(C.fme*e*(C.mult+s))}</td>`).join('')}</tr>`).join('')}</table></div></div><div class="card"><p>The asking price sits about 4% above the blended value to leave room for negotiation. The final price depends on buyer demand, finance, due diligence findings and the terms you accept.</p></div>`+close}
+ // deal structures
+ h+=open('Ways the business could sell','What you would receive, and when.')+`<div class="grid">${D.out.map(o=>`<div class="card" style="margin:0"><div class="lab">${o.time}</div><h3 style="margin-top:8px">${o.name}.</h3><table><tr><td>At settlement</td><td>${$m(o.settle)}</td></tr><tr><td>Paid later</td><td>${$m(o.later)}${o.contingent?' (if targets met)':''}</td></tr>${o.interest?`<tr><td>Interest you earn</td><td>${$m(o.interest)}</td></tr>`:''}<tr><td>Less our success fee</td><td>${$m(-D.fee)}</td></tr>${o.buyerCash!=null?`<tr><td>Buyer cash needed</td><td>${$m(o.buyerCash)}</td></tr>`:''}${o.dscr?`<tr><td>Earnings cover of repayments</td><td>${o.dscr.toFixed(1)}x</td></tr>`:''}</table></div>`).join('')}</div><p class="small" style="margin-top:16px">Based on the recommended asking price. Lending figures are indicative only, not loan approvals. Finance grades are indicative. The lender makes the final call.</p>`+close;
+ if(full){h+=open('Sale strategy and timing','How we would sell it.')+`<div class="card">${para(S('strategy'))}</div><div class="grid"><div class="card"><div class="lab">Ask</div><div class="num" style="font-size:26px">${$m(C.ask)}</div></div><div class="card"><div class="lab">Expected range</div><div class="num" style="font-size:26px">${$s(C.low)} to ${$s(C.high)}</div></div><div class="card"><div class="lab">Walk away below</div><div class="num" style="font-size:26px">${$m(C.walk)}</div></div></div>`+close;
+  h+=open('Material assumptions','What the value relies on.')+`<div class="card"><ul class="clean">${lines(S('assumptions')).map(l=>`<li><span>${esc(l)}</span></li>`).join('')}</ul></div>`+close}
+ else{h+=open('Next steps','What happens next.')+`<div class="card"><p>This is a first look based on the figures you shared. To set a firm asking price, we review three years of accounts and tax returns, 12 months of bank statements and how the business runs day to day. That full valuation is free, and you only pay our success fee if the business sells.</p>${para(S('strategy'))}</div>`+close}
+ h+=open('Qualifications','The fine print.')+`<div class="card small"><p>This report is Acquired's opinion of the likely sale value of the business, prepared to help set an asking price. It is not a formal valuation under APES 225 and is not financial, tax, accounting or legal advice. You should get your own advice before making decisions.</p><p>We relied on information provided by the owner and their advisers and have not audited it. If that information is incomplete or inaccurate, the value may change. Market evidence is drawn from public listings, broker sale reports and industry data, which may be incomplete.</p><p>Finance grades and lending figures are indicative. The lender makes the final call. The sale price achieved depends on market conditions, buyer demand and terms at the time of sale.</p><p>Prepared by ${esc(V.report.preparedBy)}. Acquired Pty Ltd, Empire House, 75 Crockford Street, Port Melbourne VIC 3207. hello@acquired.com.au</p></div>`+close;
+ h+=`<section class="night band"><div class="wrap"><span class="logo" style="font-size:36px">Acquired<i></i></span><p style="margin-top:16px;color:#A9BDB4">Every business for sale, graded for finance.</p></div></section></div>`;
+ return h;
+}
+/* Full standalone document used for preview and inside the encrypted export */
+function reportDoc(V,C,D){return reportBody(V,C,D)}
+</script><script>/* ---------- App ---------- */
+let MULTS=JSON.parse(JSON.stringify(IND));let multOverrides={};
+const ST={list:{},research:{},cur:null,tab:null,filter:'',view:'home',saveT:null,saving:false,dbOk:false,modal:null};
+let DB=null,SAMPLE=null,DL=null;
+const $=s=>document.querySelector(s);
+function sd(x){if(!x)return null;if(typeof x.data==='function'){if(x.exists===false)return null;return x.data()}if(x.exists===false)return null;if(x.data&&typeof x.data==='object'&&('id' in x))return x.data;return x}
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+function sdocs(q){const a=Array.isArray(q)?q:(q&&(q.docs||q.items))||[];return a.map(d=>({id:d.id,data:clone(sd(d))})).filter(d=>d.data)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function applyOverrides(){MULTS=JSON.parse(JSON.stringify(IND));Object.entries(multOverrides||{}).forEach(([k,o])=>{if(MULTS[k])Object.assign(MULTS[k],o)})}
+
+/* ---------- storage ---------- */
+async function boot(){
+ render();
+ try{
+  if(window.claude&&claude.use){
+   const [d,s,dl]=await Promise.all([claude.use('db').catch(()=>null),claude.use('sample').catch(()=>null),claude.use('downloads').catch(()=>null)]);
+   DB=d;SAMPLE=s;DL=dl;
+  }
+ }catch(e){}
+ if(DB){ST.dbOk=true;await loadAll();subscribe()}
+ else{try{const raw=localStorage.getItem('acq-vals');if(raw)ST.list=JSON.parse(raw)}catch(e){}}
+ render();
+}
+async function loadAll(){
+ const timer=setTimeout(()=>toast('Still loading saved valuations…'),10000);
+ try{
+  const [v,r,s]=await Promise.all([DB.collection('valuations').get(),DB.collection('research').get(),DB.doc('settings/multiples').get().catch(()=>null)]);
+  sdocs(v).forEach(d=>{try{ST.list[d.id]=JSON.parse(d.data.json)}catch(e){}});
+  sdocs(r).forEach(d=>ST.research[d.id]=d.data);
+  const so=clone(sd(s));if(so&&so.json){multOverrides=JSON.parse(so.json);applyOverrides()}
+ }catch(e){console.warn(e);toast('Could not load saved valuations.')}
+ clearTimeout(timer);
+}
+function subscribe(){
+ try{DB.collection('research').onSnapshot(q=>{const before=JSON.stringify(ST.research);sdocs(q).forEach(d=>ST.research[d.id]=d.data);if(JSON.stringify(ST.research)!==before){attachResearch();if(ST.tab==='market'||ST.tab==='report')renderMain();refreshLive();renderList()}},e=>console.warn(e))}catch(e){setInterval(async()=>{try{const r=await DB.collection('research').get();sdocs(r).forEach(d=>ST.research[d.id]=d.data);attachResearch();refreshLive()}catch(_){}} ,60000)}
+}
+function strip(V){const o={};for(const k in V)if(k[0]!=='_')o[k]=V[k];return o}
+function scheduleSave(){clearTimeout(ST.saveT);$('#savest').textContent='Saving…';ST.saveT=setTimeout(saveCur,700)}
+async function saveCur(){
+ const V=cur();if(!V)return;const C=calc(V);
+ const docData={name:V.biz.name||'Untitled',mode:V.mode,status:V.status,industry:V.biz.industry,ask:C.ask,low:C.low,high:C.high,updated:V.updated,json:JSON.stringify(strip(V))};
+ try{
+  if(DB)await DB.doc('valuations/'+V.id).set(docData);
+  else localStorage.setItem('acq-vals',JSON.stringify(Object.fromEntries(Object.entries(ST.list).map(([k,v])=>[k,strip(v)]))));
+  $('#savest').textContent=DB?'Saved':'Saved in this browser only';
+ }catch(e){$('#savest').textContent='Not saved. Retrying…';setTimeout(saveCur,4000)}
+}
+async function saveResearch(id){const R=ST.research[id];if(!R)return false;try{if(DB)await DB.doc('research/'+id).set(clone(R));return true}catch(e){console.warn(e);toast('Could not save research changes. Try again in a moment.');return false}}
+async function saveOverrides(){try{if(DB)await DB.doc('settings/multiples').set({json:JSON.stringify(multOverrides),updated:Date.now()});toast('Multiples saved.')}catch(e){toast('Could not save multiples.')}}
+function cur(){return ST.cur?ST.list[ST.cur]:null}
+function attachResearch(){Object.values(ST.list).forEach(V=>{const R=ST.research[V.id];V._comps=(R&&R.comps)||[];V._market=(R&&R.market)||{};V._rstatus=(R&&R.status)||null})}
+
+/* ---------- helpers ---------- */
+function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+const fmtIn=v=>v===0||v==null||v===''?'':Number(v).toLocaleString('en-AU');
+function inp(k,label,o={}){const V=cur();const v=getPath(V,k);const t=o.t||'text';
+ if(t==='money')return `<label class="f ${o.cls||''}"><span>${label}</span><div class="pre"><i>$</i><input inputmode="numeric" data-k="${k}" data-t="num" value="${fmtIn(v)}" placeholder="${o.ph||'0'}"></div>${o.help?`<small>${o.help}</small>`:''}</label>`;
+ if(t==='num')return `<label class="f ${o.cls||''}"><span>${label}</span><div class="pre ${o.suf?'suf':''}"><input inputmode="decimal" data-k="${k}" data-t="num" value="${v??''}" placeholder="${o.ph||''}">${o.suf?`<i>${o.suf}</i>`:''}</div>${o.help?`<small>${o.help}</small>`:''}</label>`;
+ if(t==='sel')return `<label class="f ${o.cls||''}"><span>${label}</span><select data-k="${k}">${o.opts.map(x=>{const [val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>${o.help?`<small>${o.help}</small>`:''}</label>`;
+ if(t==='bool')return `<label class="chk ${o.cls||''}"><input type="checkbox" data-k="${k}" data-t="bool" ${v?'checked':''}> <span>${label}</span></label>`;
+ if(t==='area')return `<label class="f ${o.cls||''}"><span>${label}</span><textarea data-k="${k}" rows="${o.rows||4}" placeholder="${esc(o.ph||'')}">${esc(v||'')}</textarea>${o.help?`<small>${o.help}</small>`:''}</label>`;
+ return `<label class="f ${o.cls||''}"><span>${label}</span><input data-k="${k}" value="${esc(v||'')}" placeholder="${esc(o.ph||'')}">${o.help?`<small>${o.help}</small>`:''}</label>`;
+}
+function industryOpts(){const g={};Object.entries(MULTS).forEach(([k,v])=>{(g[v.g]=g[v.g]||[]).push(k)});return g}
+function industrySelect(){const V=cur(),g=industryOpts();return `<label class="f"><span>Industry</span><select data-k="biz.industry">${Object.entries(g).map(([grp,ks])=>`<optgroup label="${esc(grp)}">${ks.map(k=>`<option ${V.biz.industry===k?'selected':''}>${esc(k)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
+const STATES=['VIC','NSW','QLD','SA','WA','TAS','ACT','NT'];
+
+/* ---------- live blocks ---------- */
+const LIVE={
+ rail(){const V=cur();if(!V)return '';const C=calc(V);const ok=C.fme>0;
+  return `<div class="rail-card dk"><div class="lab">Likely sale range</div><div class="big">${ok?$s(C.low)+' to '+$s(C.high):'Add the numbers'}</div>
+  <div class="rail-hl"><div class="lab">Recommended asking</div><div class="big2">${ok?$m(C.ask):'n/a'}</div></div>
+  <div class="kv"><span>Maintainable earnings</span><b>${$m(C.fme)}</b></div><div class="kv"><span>Owner earnings (SDE)</span><b>${$m(C.sdeM)}</b></div><div class="kv"><span>Multiple applied</span><b>${x1(C.mult)}</b></div><div class="kv"><span>Industry band</span><b>${x1(C.rng[0])} to ${x1(C.rng[1])}</b></div><div class="kv"><span>Implied multiple</span><b>${ok?x1(C.impliedMult):'n/a'}</b></div><div class="kv"><span>Walk-away</span><b>${ok?$m(C.walk):'n/a'}</b></div><div class="kv"><span>Comparables used</span><b>${C.comps.length}</b></div><div class="kv"><span>Draft finance grade</span><b>${C.grade}</b></div>
+  ${ok&&(C.impliedMult<1.5||C.impliedMult>6)?'<p class="warn">Implied multiple is outside the usual 1.5x to 6x range. Check the inputs.</p>':''}
+  ${C.capped?`<p class="warn">Factors add up to ${C.rawSum>0?'+':''}${C.rawSum.toFixed(2)}, capped at ${C.fsum>0?'+':''}${C.fsum.toFixed(2)} so the multiple stays near the industry band. Use the base override if the evidence supports more.</p>`:''}
+  <p class="tiny">Grades are indicative. The lender makes the final call.</p></div>`},
+ quickCalc(){const V=cur(),C=calc(V);return `<div class="calc"><div><span>Owner earnings (SDE)</span><b>${$m(C.sdeY[2])}</b></div><div><span>Less manager wage</span><b>${$m(-C.mgr)}</b></div><div class="tot"><span>Adjusted EBITDA</span><b>${$m(C.adjE[2])}</b></div><div><span>Margin</span><b>${C.rev[2]?pc(C.margin):'n/a'}</b></div></div>`},
+ finCalc(){const V=cur(),C=calc(V);const r=(l,a,c)=>`<tr class="${c||''}"><td>${l}</td>${a.map(v=>`<td>${$m(v)}</td>`).join('')}</tr>`;return `<table class="tbl">${r('Net profit',C.netP)}${r('Adjustments (next tab)',C.adjSum)}${r('Owner earnings (SDE)',C.sdeY,'tot')}${r('Less manager wage',[0,1,2].map(()=>-C.mgr))}${r('Adjusted EBITDA',C.adjE,'tot')}<tr><td>Margin</td>${C.adjE.map((e,i)=>`<td>${C.rev[i]?pc(e/C.rev[i]):'n/a'}</td>`).join('')}</tr><tr class="tot"><td>Maintainable earnings</td><td colspan="3">${$m(C.fme)}</td></tr></table>`},
+ adjCalc(){const C=calc(cur());return `<table class="tbl"><tr class="tot"><td>Net adjustments</td>${C.adjSum.map(v=>`<td>${$m(v)}</td>`).join('')}</tr><tr><td>Adjusted EBITDA</td>${C.adjE.map(v=>`<td>${$m(v)}</td>`).join('')}</tr></table>`},
+ multCalc(){const V=cur(),C=calc(V);return `<div class="calc"><div><span>Industry base for ${$s(C.fme)} earnings (band ${x1(C.rng[0])} to ${x1(C.rng[1])})</span><b>${x1(C.base)}</b></div><div><span>Factor adjustments${C.capped?' (capped from '+C.rawSum.toFixed(2)+')':''}</span><b>${C.fsum>=0?'+':''}${C.fsum.toFixed(2)}</b></div><div class="tot"><span>EBITDA multiple</span><b>${x1(C.mult)}</b></div><div><span>SDE multiple (base ${x1(C.sdeBase)})</span><b>${x1(C.sdeMult)}</b></div></div>`},
+ factorVals(){const V=cur(),C=calc(V);FACTORS.forEach(([k])=>{const el=document.querySelector(`[data-fv="${k}"]`);if(el){const v=num(V.factors[k].v);el.textContent=(v>0?'+':'')+v.toFixed(2)+'  ·  '+(v>=0?'+':'')+$s(v*C.fme)}const s=document.querySelector(`input[data-k="factors.${k}.v"]`);if(s&&V.factors[k].auto)s.value=V.factors[k].v;const a=document.querySelector(`input[data-k="factors.${k}.auto"]`);if(a)a.checked=!!V.factors[k].auto});return null},
+ valueCalc(){const V=cur(),C=calc(V);return `<div class="card">${footballSVG(V,C)}</div><table class="tbl"><tr><th>Method</th><th>Value</th><th>Weight</th></tr><tr><td>Capitalised earnings: ${$m(C.fme)} × ${x1(C.mult)}</td><td>${$m(C.vF)}</td><td>${Math.round(num(C.W.fme)/C.wt*100)}%</td></tr><tr><td>Comparable sales: median of ${C.comps.length} confirmed</td><td>${C.vC!=null?$m(C.vC):'No confirmed comps'}</td><td>${Math.round(num(C.W.comps)/C.wt*100)}%</td></tr><tr><td>Owner earnings: ${$m(C.sdeM)} × ${x1(C.sdeMult)}</td><td>${$m(C.vS)}</td><td>${Math.round(num(C.W.sde)/C.wt*100)}%</td></tr><tr class="tot"><td>Blended value</td><td>${$m(C.mid)}</td><td></td></tr><tr><td>Range (±${C.full?7:10}%)</td><td>${$m(C.low)} to ${$m(C.high)}</td><td></td></tr><tr><td>Recommended asking ${V.priceOverride?'(override)':'(+4%)'}</td><td>${$m(C.ask)}</td><td></td></tr><tr><th colspan="3">Checks, not weighted</th></tr><tr><td>Discounted cash flow</td><td>${$m(C.dcf)}</td><td></td></tr><tr><td>Revenue multiple</td><td>${C.revCheck?$m(C.revCheck[0])+' to '+$m(C.revCheck[1]):'Not used for this industry'}</td><td></td></tr><tr><td>Cost to set up from scratch</td><td>${$m(C.entry)}</td><td></td></tr><tr><td>Book value (net assets)</td><td>${$m(C.book)}</td><td></td></tr><tr><td>Liquidation</td><td>${$m(C.liq)}</td><td></td></tr><tr><td>Rule of thumb, 2x to 5x EBITDA</td><td>${$m(C.rot[0])} to ${$m(C.rot[1])} ${C.mid>=C.rot[0]&&C.mid<=C.rot[1]?'✓':'· outside'}</td><td></td></tr><tr><td>Goodwill in asking price</td><td>${$m(C.goodwill)}</td><td></td></tr></table>`},
+ dealCalc(){const V=cur(),C=calc(V),D=deals(V,C);return `<div class="grid3">${D.out.map(o=>`<div class="card"><div class="lab">${o.time}</div><h4>${o.name}</h4><div class="kv"><span>At settlement</span><b>${$m(o.settle)}</b></div><div class="kv"><span>Paid later</span><b>${$m(o.later)}</b></div>${o.interest?`<div class="kv"><span>Interest earned</span><b>${$m(o.interest)}</b></div>`:''}<div class="kv"><span>Success fee</span><b>${$m(-D.fee)}</b></div>${o.buyerCash!=null?`<div class="kv"><span>Buyer cash needed</span><b>${$m(o.buyerCash)}</b></div>`:''}${o.debt?`<div class="kv"><span>Debt</span><b>${$m(o.debt)}</b></div><div class="kv"><span>Repayments a year</span><b>${$m(o.ann)}</b></div>`:''}${o.dscr?`<div class="kv"><span>Earnings cover</span><b class="${o.dscr<1.5?'neg':''}">${o.dscr.toFixed(2)}x</b></div>`:''}</div>`).join('')}</div><p class="tiny">Bank LVR capped by the draft grade (${C.grade}: ${Math.round(LEND[C.grade]*100)}%). Lenders usually want earnings cover of 1.5x or more. Grades are indicative. The lender makes the final call.</p>`}
+};
+function refreshLive(){document.querySelectorAll('[data-live]').forEach(el=>{const f=LIVE[el.dataset.live];if(f){const h=f();if(h!=null)el.innerHTML=h}});LIVE.factorVals()}
+
+/* ---------- rendering ---------- */
+function render(){
+ document.getElementById('app').innerHTML=`
+ <header class="top dk"><div class="brand"><span class="logo">Acquired<i></i></span><span class="lab">Valuation tool</span></div><div class="row"><button class="btn lime" data-a="new" data-m="quick">New quick valuation</button><button class="btn ghost-dk" data-a="new" data-m="full">New full valuation</button><button class="btn ghost-dk" data-a="mults">Multiples</button></div></header>
+ <div class="layout"><aside class="side"><input class="search" placeholder="Search valuations" data-a="filter" value="${esc(ST.filter)}"><div id="list"></div><p class="tiny" style="padding:12px 4px">${ST.dbOk?'Valuations are saved to your Acquired workspace.':'Working offline: saved in this browser only.'}</p></aside><main id="main"></main><aside class="rail" id="rail" data-live="rail"></aside></div><div id="toast"></div><div id="modal"></div>`;
+ renderList();renderMain();
+}
+function renderList(){const el=$('#list');if(!el)return;attachResearch();
+ const vs=Object.values(ST.list).filter(v=>!ST.filter||(v.biz.name||'').toLowerCase().includes(ST.filter.toLowerCase())).sort((a,b)=>b.updated-a.updated);
+ el.innerHTML=vs.length?vs.map(v=>{const C=calc(v);return `<button class="item ${ST.cur===v.id?'on':''}" data-a="open" data-id="${v.id}"><b>${esc(v.biz.name||'Untitled')}</b><span>${v.mode==='full'?'Full':'Quick'} · ${esc(v.status)}${v._rstatus==='ready'&&(v._comps||[]).some(c=>!c.decision)?' · <em>comps to check</em>':v._rstatus==='requested'?' · research queued':''}</span><span>${C.fme>0?$s(C.low)+' to '+$s(C.high):'No numbers yet'}</span></button>`}).join(''):'<p class="tiny" style="padding:8px 4px">No valuations yet. Start a quick one before a strategy call.</p>'}
+const TABS={quick:[['business','Business'],['numbers','Numbers'],['terms','Sale terms'],['market','Market'],['report','Report']],full:[['business','Business'],['financials','Financials'],['adjust','Adjustments'],['multiple','Multiple'],['market','Market'],['value','Value'],['terms','Terms and deals'],['docs','Documents'],['report','Report']]};
+function renderMain(){
+ const m=$('#main');if(!m)return;
+ if(ST.view==='mults'){m.innerHTML=multsView();$('#rail').innerHTML='';return}
+ const V=cur();
+ if(!V){m.innerHTML=homeView();$('#rail').innerHTML='';return}
+ attachResearch();
+ const tabs=TABS[V.mode];if(!tabs.find(t=>t[0]===ST.tab))ST.tab=tabs[0][0];
+ m.innerHTML=`<div class="vhead"><div><div class="lab">${V.mode==='full'?'Full valuation':'Quick valuation'} · <span id="savest">${ST.dbOk?'Saved':'Saved in this browser only'}</span></div><h1>${esc(V.biz.name||'Untitled business')}.</h1></div><div class="row">${inp('status','Status',{t:'sel',opts:['Draft','Ready to send','Sent to owner','Engaged','Archived'],cls:'mini'})}${V.mode==='quick'?'<button class="btn" data-a="upgrade">Upgrade to full valuation</button>':''}<button class="btn ghost" data-a="dup">Duplicate</button><button class="btn ghost" data-a="del">Delete</button></div></div>
+ <nav class="tabs">${tabs.map(([k,l])=>`<button class="${ST.tab===k?'on':''}" data-a="tab" data-t="${k}">${l}</button>`).join('')}</nav><div class="pane">${(VIEWS[ST.tab]||(()=>''))(V)}</div>`;
+ refreshLive();
+}
+function homeView(){return `<div class="home"><div class="lab">Before the strategy call</div><h1>Price a business in two passes.</h1><div class="grid2"><div class="card"><h3>Quick valuation.</h3><p>Revenue, profit, owner wage and how the business runs. Gives a range and asking price in five minutes, using Acquired's industry multiples and a ten factor build-up. Good for the first call.</p><button class="btn" data-a="new" data-m="quick">Start a quick valuation</button></div><div class="card"><h3>Full valuation.</h3><p>Three years of P&L, normalisation with evidence, multiple build-up, comparables, eight methods and deal structures. Produces the full 14 section report once financials are back.</p><button class="btn" data-a="new" data-m="full">Start a full valuation</button></div></div><div class="card"><h3>How it works.</h3><ol class="steps"><li><b>Enter what you know.</b> Every figure updates the value live in the right-hand panel.</li><li><b>Run market research.</b> Claude searches what has sold and what is listed in the industry and region, fills in comparables with links, and marks each one for you to confirm or reject.</li><li><b>Build the report.</b> Draft the written sections with Claude, edit them, then export a password-locked landing page to send the owner.</li></ol><p class="tiny">This tool gives a broker's opinion of likely sale value, not a formal APES 225 valuation.</p></div></div>`}
+
+const VIEWS={
+ business(V){return `<section class="card"><h3>The business.</h3><div class="grid2">${inp('biz.name','Business name')}${inp('biz.owner','Owner name')}${inp('biz.email','Owner email')}${inp('biz.website','Website',{ph:'https://'})}${industrySelect()}${inp('biz.state','State',{t:'sel',opts:STATES})}${inp('biz.location','Suburb or region',{ph:'e.g. Geelong'})}${inp('biz.years','Years trading',{t:'num'})}${inp('biz.staff','Staff (FTE)',{t:'num'})}${inp('biz.structure','Sale structure',{t:'sel',opts:['Asset sale','Share sale']})}${inp('biz.premises','Premises',{t:'sel',opts:['Leased','Freehold, sold separately','Not needed']})}${inp('biz.reason','Reason for sale',{t:'sel',opts:['Retirement','New venture','Health or family','Partnership change','Relocation','Other']})}</div>${inp('biz.desc','What the business does',{t:'area',rows:3,ph:'Services, customers, how they win work, what makes it different'})}</section>
+ <section class="card"><h3>How it runs.</h3><p class="tiny">These set the factor scores and the draft finance grade.</p><div class="grid2">${inp('quick.hours','Owner hours a week',{t:'num'})}${inp('quick.manager','A manager, GM or 2IC runs the day to day',{t:'bool'})}${inp('quick.recurring','Recurring or contracted revenue',{t:'num',suf:'%'})}${inp('quick.topCust','Largest customer share of revenue',{t:'num',suf:'%'})}${V.mode==='quick'?inp('quick.trend','Earnings trend',{t:'sel',opts:[['growing','Growing'],['flat','Steady'],['declining','Declining']]}):''}${inp('quick.leaseYears','Lease years left, incl. options',{t:'num'})}${inp('quick.records','Quality of accounts',{t:'sel',opts:[['clean','Clean, reconciled, in software'],['ok','Adequate'],['poor','Need work']]})}</div></section>`},
+ numbers(V){return `<section class="card"><h3>Latest full year.</h3><div class="grid2">${inp('quick.revenue','Revenue',{t:'money'})}${inp('quick.netProfit','Net profit before tax',{t:'money'})}</div><h4>Add-backs.</h4><div class="grid2">${inp('quick.dep','Depreciation',{t:'money'})}${inp('quick.interest','Interest',{t:'money'})}${inp('quick.ownerPay','Owner salary, super and drawings in the P&L',{t:'money'})}${inp('quick.oneOff','One-off and personal costs',{t:'money',help:'e.g. personal car, family wages above market, one-off legal'})}</div><h4>Replacing the owner.</h4><div class="grid2">${inp('mgrNeeded','A buyer needs to pay someone to do the owner\'s job',{t:'bool'})}${inp('mgrSalary','Market wage for that role, incl. super',{t:'money'})}</div><div data-live="quickCalc"></div></section><section class="card"><h3>Assets.</h3><div class="grid2">${inp('quick.plant','Plant, equipment and vehicles at market value',{t:'money'})}${inp('quick.stock','Stock at value (added on top)',{t:'money'})}</div></section>`},
+ financials(V){const F=V.fin,lines=[['revenue','Revenue'],['cogs','Cost of sales'],['wages','Wages (excluding owners)'],['ownerPay','Owner salary and super'],['rent','Rent and outgoings'],['other','Other expenses'],['dep','Depreciation'],['int','Interest']];
+  return `<section class="card"><h3>Three years of profit and loss.</h3><p class="tiny">From the accountant's P&L. Net profit is calculated. Use Adjustments for one-off, personal and related-party items.</p><div class="scroll"><table class="tbl inputs"><tr><th></th>${F.years.map((y,i)=>`<th><input data-k="fin.years.${i}" value="${esc(y)}" class="yr"></th>`).join('')}</tr>${lines.map(([k,l])=>`<tr><td>${l}</td>${[0,1,2].map(i=>`<td><input inputmode="numeric" data-k="fin.${k}.${i}" data-t="num" value="${fmtIn(F[k][i])}"></td>`).join('')}</tr>`).join('')}</table></div><div data-live="finCalc"></div></section><section class="card"><h3>Maintainable earnings.</h3><div class="grid2">${inp('weighting','Weighting',{t:'sel',opts:[['weighted','Weighted 1, 2, 3 (latest year most)'],['average','Simple average'],['latest','Latest year only']]})}<div></div>${inp('mgrNeeded','A buyer needs to pay someone to do the owner\'s job',{t:'bool'})}${inp('mgrSalary','Market wage for that role, incl. super',{t:'money'})}</div></section>`},
+ adjust(V){return `<section class="card"><h3>Normalisation.</h3><p class="tiny">Add back one-off and personal costs, deduct anything that flatters profit (e.g. below-market rent from a related party). Link each to evidence in the note.</p><div class="scroll"><table class="tbl inputs"><tr><th>Item</th><th>Type</th>${V.fin.years.map(y=>`<th>${esc(y)}</th>`).join('')}<th>Evidence</th><th></th></tr>${V.adj.map((a,j)=>`<tr><td><input data-k="adj.${j}.label" value="${esc(a.label)}"></td><td><select data-k="adj.${j}.sign" data-t="num"><option value="1" ${a.sign>=0?'selected':''}>Add back</option><option value="-1" ${a.sign<0?'selected':''}>Deduct</option></select></td>${[0,1,2].map(i=>`<td><input inputmode="numeric" data-k="adj.${j}.vals.${i}" data-t="num" value="${fmtIn(a.vals[i])}"></td>`).join('')}<td><input data-k="adj.${j}.note" value="${esc(a.note||'')}" placeholder="Doc page or call moment"></td><td><button class="x" data-a="deladj" data-i="${j}" aria-label="Remove">×</button></td></tr>`).join('')}</table></div><div class="row wrap">${['Personal motor vehicle','Family wages above market','One-off legal or consulting','Related-party rent to market','Owner travel and phone','Abnormal repairs'].map(s=>`<button class="chip" data-a="addadj" data-l="${esc(s)}">+ ${s}</button>`).join('')}<button class="chip" data-a="addadj" data-l="">+ Blank line</button></div><div data-live="adjCalc"></div></section>`},
+ multiple(V){const I=indOf(V),C=calc(V);return `<section class="card"><h3>Industry base.</h3><p>${esc(V.biz.industry)}: EBITDA ${I.eb.map((r,i)=>`<b>${x1(r[0])} to ${x1(r[1])}</b> ${['under $500k','$500k to $1m','$1m to $5m'][i]}`).join(', ')}. Owner earnings ${x1(I.sde[0])} to ${x1(I.sde[1])}.${I.rev?` Revenue ${x1(I.rev[0])} to ${x1(I.rev[1])} of ${I.revBasis}.`:''}</p><p class="tiny">${esc(I.note)} Sources: ${I.src.map(s=>`<a href="${SOURCES[s].u}" target="_blank" rel="noopener">${esc(SOURCES[s].t)}</a>`).join('; ')}.</p><div class="grid2">${inp('baseOverride','Override base multiple (blank uses band midpoint)',{t:'num',ph:x1(C.rng[0]/2+C.rng[1]/2)})}${inp('sdeOverride','Override SDE multiple',{t:'num',ph:'auto'})}</div></section>
+ <section class="card"><h3>Ten factor build-up.</h3><p class="tiny">Auto scores come from the inputs. Move a slider to override it, and say why in the note. The note appears in the owner's report.</p>${FACTORS.map(([k,l,h])=>`<div class="fac"><div class="fac-h"><b>${l}</b><span data-fv="${k}"></span></div><div class="fac-r"><input type="range" min="-0.8" max="0.6" step="0.05" data-k="factors.${k}.v" data-t="num" value="${V.factors[k].v}"><label class="chk"><input type="checkbox" data-k="factors.${k}.auto" data-t="bool" ${V.factors[k].auto?'checked':''}> Auto</label></div><input class="note" data-k="factors.${k}.note" value="${esc(V.factors[k].note||'')}" placeholder="${esc(autoNotes(V,C)[k])}"></div>`).join('')}<div data-live="multCalc"></div></section>
+ ${V.mode==='full'?`<section class="card"><h3>Method weights.</h3><div class="grid3">${inp('methodW.fme','Capitalised earnings',{t:'num',suf:'%'})}${inp('methodW.comps','Comparable sales',{t:'num',suf:'%'})}${inp('methodW.sde','Owner earnings',{t:'num',suf:'%'})}</div><p class="tiny">If no comparables are confirmed, their weight is shared across the other two.</p></section>`:''}`},
+ market(V){const R=ST.research[V.id]||{},comps=V._comps||[],mk=V._market||{},st=R.status,C=calc(V);
+  const mult=c=>num(c.price)&&num(c.earnings)?num(c.price)/num(c.earnings):null;
+  const idx=comps.map((c,i)=>({c,i}));
+  const todo=idx.filter(x=>!x.c.decision),yes=idx.filter(x=>x.c.decision==='yes'),no=idx.filter(x=>x.c.decision==='no');
+  const ym=yes.filter(x=>!compStale(x.c)).map(x=>mult(x.c)).filter(Boolean);
+  const stTxt=st==='requested'?'Queued for the next research run':st==='running'?'Researching now':st==='ready'?'Updated '+new Date(R.updatedAt||Date.now()).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not run yet';
+  const card=({c,i})=>{const m=mult(c),imp=m?(c.basis==='SDE'?C.sdeM:C.fme)*m:null;return `<article class="comp ${c.decision==='yes'?'yes':c.decision==='no'?'no':''}">
+   <div class="comp-top"><div class="comp-id"><span class="pill ${c.status==='sold'?'sold':''}">${c.status==='sold'?'Sold':'For sale'}</span>${compStale(c)?'<span class="pill old">Over 2 years old, not counted</span>':''}<h4>${esc(c.desc)}</h4><div class="meta">${esc(c.location||'Location not stated')} · ${esc(c.date||'Date not stated')}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source||'Source')}</a>`:c.source?' · '+esc(c.source):''}</div></div>
+   <div class="seg" role="group" aria-label="Use this comparable"><button class="${c.decision==='yes'?'on':''}" data-a="comp" data-i="${i}" data-d="yes">Use</button><button class="${c.decision==='no'?'on':''}" data-a="comp" data-i="${i}" data-d="no">Don't use</button>${c.source==='Manual'?`<button class="x" data-a="delcomp" data-i="${i}" aria-label="Remove">×</button>`:''}</div></div>
+   <div class="comp-nums"><div><span class="lab">${c.status==='sold'?'Sold for':'Asking'}</span><b>${num(c.price)?$s(num(c.price)):'Not disclosed'}</b></div><div><span class="lab">Earnings (${esc(c.basis||'n/a')})</span><b>${num(c.earnings)?$s(num(c.earnings)):'Not disclosed'}</b></div><div><span class="lab">Multiple</span><b>${m?x1(m):'n/a'}</b></div><div><span class="lab">Implied value</span><b>${imp&&C.fme>0?$s(imp):'n/a'}</b></div></div>
+   ${c.note?`<p class="comp-note">${esc(c.note)}</p>`:''}</article>`};
+  return `<section class="card"><div class="mk-head"><div><h3>Market research.</h3><span class="pill soft">${stTxt}</span></div><button class="btn" data-a="research" ${!V.biz.name?'disabled':''}>${st==='requested'||st==='running'?'Research queued':comps.length?'Run again':'Run market research'}</button></div>
+   <div class="mk-stats"><div><span class="lab">Found</span><b>${comps.length}</b></div><div><span class="lab">To check</span><b>${todo.length}</b></div><div><span class="lab">Using</span><b>${yes.length}</b></div><div><span class="lab">Median used</span><b>${ym.length?x1(median(ym)):'n/a'}</b></div></div>
+   ${mk.summary?`<div class="mk-sum"><span class="lab">What the market says</span>${para(mk.summary)}${mk.listed?`<p class="tiny">${esc(mk.listed)}</p>`:''}${(mk.sources||[]).length?`<div class="src">${mk.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join('')}</div>`:''}</div>`:`<p class="tiny">Run research and Claude adds sales from the last 2 years and current listings for ${esc(V.biz.industry)} businesses in ${esc(V.biz.state)} and nationally, with links for you to check.</p>`}</section>
+  ${todo.length?`<h3 class="grp">To check <span>${todo.length}</span></h3>${todo.map(card).join('')}`:''}
+  ${yes.length?`<h3 class="grp">Using in the valuation <span>${yes.length}</span></h3>${yes.map(card).join('')}`:''}
+  ${no.length?`<details class="grp-d"><summary>Not using <span>${no.length}</span></summary>${no.map(card).join('')}</details>`:''}
+  <p class="tiny" style="margin:6px 4px 18px">Research covers sales from the last 2 years plus businesses for sale now. Only comparables you use, with a price and earnings and no more than 2 years old, feed the comparable sales method. Asking prices usually sit above final sale prices, so lean on sold evidence.</p>
+  <details class="card add"><summary>Add a comparable you know about</summary><form id="compform" class="grid3"><label class="f"><span>Description</span><input name="desc" required></label><label class="f"><span>Location</span><input name="location"></label><label class="f"><span>Month sold or listed</span><input name="when" type="month"></label><label class="f"><span>Status</span><select name="status"><option value="sold">Sold</option><option value="listed">For sale</option></select></label><label class="f"><span>Price</span><input name="price" inputmode="numeric"></label><label class="f"><span>Earnings</span><input name="earnings" inputmode="numeric"></label><label class="f"><span>Basis</span><select name="basis"><option>EBITDA</option><option>SDE</option></select></label><label class="f"><span>Link</span><input name="url"></label><div class="f"><span>&nbsp;</span><button class="btn">Add comparable</button></div></form></details>`},
+ value(V){return `<section class="card"><h3>Value by method.</h3><div data-live="valueCalc"></div></section><section class="card"><h3>Assets and checks.</h3><div class="grid3">${inp('assets.plant','Plant and equipment, market value',{t:'money'})}${inp('assets.stock','Stock at value',{t:'money'})}${inp('assets.leave','Staff leave owed',{t:'money'})}${inp('assets.netAssets','Net assets (book value)',{t:'money'})}${inp('assets.setup','Fit-out and set-up cost to start from scratch',{t:'money'})}${inp('assets.capex','Maintenance capex a year (blank uses depreciation)',{t:'money'})}${inp('dcf.growth','DCF growth a year',{t:'num',suf:'%'})}${inp('dcf.rate','Required return (pre-tax)',{t:'num',suf:'%',help:'Small private businesses usually 25% to 40%'})}${inp('dcf.tg','Terminal growth',{t:'num',suf:'%'})}</div></section><section class="card"><h3>Price.</h3><div class="grid2">${inp('priceOverride','Override asking price (blank uses blended +4%)',{t:'money'})}</div></section>`},
+ terms(V){return `<section class="card"><h3>Sale terms the owner is open to.</h3><div class="grid3">${inp('terms.hoped','Owner\'s hoped-for price',{t:'money'})}${inp('terms.timing','Timing',{t:'sel',opts:['Within 3 months','Within 6 months','Within 12 months','No rush']})}${inp('terms.handoverWeeks','Handover and training',{t:'num',suf:'weeks',help:'Contracts commonly allow 1 to 4 weeks; 8 to 12 is common for trades and services'})}${inp('terms.stayOn','Open to staying on after handover',{t:'bool'})}${inp('terms.stayMonths','Months staying on',{t:'num'})}${inp('terms.keepStake','Open to keeping a stake',{t:'bool'})}${inp('terms.vfPct','Vendor finance offered',{t:'num',suf:'%',help:'Typically 10% to 30% over 1 to 5 years'})}${inp('terms.vfYears','Vendor finance term',{t:'num',suf:'years'})}${inp('terms.vfRate','Vendor finance interest',{t:'num',suf:'%'})}${inp('terms.earnoutPct','Earn-out share of price',{t:'num',suf:'%'})}${inp('terms.earnoutMonths','Earn-out period',{t:'num',suf:'months'})}${inp('terms.urgent','Needs a quick sale (forced or distressed)',{t:'bool'})}</div>${inp('terms.notes','Notes from the owner',{t:'area',rows:2})}${V.mode==='full'||true?`<div class="tiny" style="margin-top:8px">${num(V.terms.hoped)?(()=>{const C=calc(V);const d=num(V.terms.hoped)/C.ask-1;return `Owner's hope is ${Math.abs(Math.round(d*100))}% ${d>=0?'above':'below'} the recommended asking price.${d>0.15?' Plan the conversation around what would close the gap.':''}`})():''}</div>`:''}</section>
+ <section class="card"><h3>How a buyer would pay.</h3><div class="grid3">${inp('deal.lvr','Bank LVR assumed',{t:'num',suf:'%'})}${inp('deal.rate','Bank interest rate',{t:'num',suf:'%'})}${inp('deal.term','Loan term',{t:'num',suf:'years'})}</div><div data-live="dealCalc"></div></section>`},
+ docs(V){return `<section class="card"><h3>Information relied on.</h3><p class="tiny">Tick what has been received and reviewed. This list appears in section 5 of the report.</p><div class="grid2">${DOCS.map(([k,l])=>inp('docs.'+k,l,{t:'bool'})).join('')}</div></section><section class="card">${inp('calls','Calls and site visit notes (Fathom links, key moments)',{t:'area',rows:5})}</section>`},
+ report(V){const C=calc(V),D=deals(V,C),d=defaultSections(V,C,D);const ks=V.mode==='full'?[['summary','Summary of conclusions',5],['business','The business',5],['industry','Industry and market',4],['strategy','Sale strategy and timing',4],['assumptions','Material assumptions (one per line)',5]]:[['summary','Summary',4],['business','The business',4],['industry','Industry and market',3],['strategy','Next steps note',3]];
+  return `<section class="card"><div class="row between"><h3>Written sections.</h3><button class="btn" data-a="draft" ${SAMPLE?'':'disabled title="Claude drafting is not available in this view"'}>Draft with Claude</button></div><p class="tiny">Blank fields use the automatic text shown in grey. Numbers, tables and charts update from the valuation. Strengths, weaknesses and improvements come from the factor notes.</p><div class="grid2">${inp('report.client','Prepared for',{ph:V.biz.owner||'Owner name'})}${inp('report.preparedBy','Prepared by')}</div>${ks.map(([k,l,r])=>`<label class="f"><span>${l}</span><textarea data-k="report.sections.${k}" rows="${r}" placeholder="${esc(d[k])}">${esc((V.report.sections||{})[k]||'')}</textarea></label>`).join('')}</section>
+ <section class="card dkcard"><h3>Export the owner's landing page.</h3><p>Creates one HTML file. The report inside is encrypted with the password, so it is safe to host on a public page (GHL funnel custom code, website, or sent as a file). Send the password separately, by text.</p><div class="grid2">${inp('report.password','Password for the owner',{ph:'At least 8 characters'})}<div class="f"><span>&nbsp;</span><button class="btn ghost-dk" data-a="genpw">Generate a password</button></div></div><div class="row wrap"><button class="btn lime" data-a="export">Download locked page</button><button class="btn ghost-dk" data-a="copyhtml">Copy locked page HTML</button><button class="btn ghost-dk" data-a="preview">Preview report</button></div><p class="tiny" style="color:#A9BDB4">Check before sending: owner's name, figures and every comparable confirmed.</p></section>`}
+};
+function multsView(){const rows=Object.entries(MULTS);return `<div class="vhead"><div><div class="lab">Acquired settings</div><h1>Industry multiples.</h1></div><button class="btn ghost" data-a="home">Back</button></div><section class="card"><p>Acquired's working ranges, compiled 20 November 2026 from Australian broker sold data and published industry tables. EBITDA ranges are by size of normalised EBITDA. Edit any figure; changes apply to every valuation.</p><div class="scroll"><table class="tbl inputs mt"><tr><th>Industry</th><th>EBITDA under $500k</th><th>$500k to $1m</th><th>$1m to $5m</th><th>SDE</th><th>Revenue</th><th>Sources</th></tr>${rows.map(([k,v])=>{const r=(a,p)=>`<input data-m="${esc(k)}|${p}.0" value="${a[0]}" class="s">–<input data-m="${esc(k)}|${p}.1" value="${a[1]}" class="s">`;return `<tr class="${multOverrides[k]?'edited':''}"><td><b>${esc(k)}</b><div class="tiny">${esc(v.note)}</div>${multOverrides[k]?`<button class="chip" data-a="resetmult" data-k="${esc(k)}">Reset to researched</button>`:''}</td><td>${r(v.eb[0],'eb.0')}</td><td>${r(v.eb[1],'eb.1')}</td><td>${r(v.eb[2],'eb.2')}</td><td>${r(v.sde,'sde')}</td><td>${v.rev?r(v.rev,'rev')+`<div class="tiny">${esc(v.revBasis)}</div>`:'<span class="tiny">n/a</span>'}</td><td class="tiny">${v.src.map(s=>`<a href="${SOURCES[s].u}" target="_blank" rel="noopener">${s}</a>`).join(' ')}</td></tr>`}).join('')}</table></div><h3>Sources.</h3><ol class="tiny">${Object.entries(SOURCES).map(([k,s])=>`<li><b>${k}</b> <a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ol></section>`}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.a==='filter'){ST.filter=t.value;renderList();return}
+ if(t.dataset.m){const [k,p]=t.dataset.m.split('|');const v=parseFloat(t.value);if(!isFinite(v))return;multOverrides[k]=multOverrides[k]||{};const base=JSON.parse(JSON.stringify(MULTS[k]));setPath(base,p,v);['eb','sde','rev'].forEach(f=>{if(base[f])multOverrides[k][f]=base[f]});MULTS[k]=base;clearTimeout(ST.mt);ST.mt=setTimeout(saveOverrides,900);return}
+ const k=t.dataset.k;if(!k)return;const V=cur();if(!V)return;
+ let v;if(t.dataset.t==='bool')v=t.checked;else if(t.dataset.t==='num'){v=t.value===''?(k==='baseOverride'||k==='sdeOverride'||k==='priceOverride'?null:0):num(t.value)}else v=t.value;
+ setPath(V,k,v);
+ const fm=k.match(/^factors\.(\w+)\.v$/);if(fm){V.factors[fm[1]].auto=false;const a=document.querySelector(`input[data-k="factors.${fm[1]}.auto"]`);if(a)a.checked=false}
+ V.updated=Date.now();refreshLive();scheduleSave();
+ if(k==='biz.name'){const h=$('.vhead h1');if(h)h.textContent=(V.biz.name||'Untitled business')+'.';renderList()}
+ if(k==='biz.industry'&&ST.tab==='multiple')renderMain();
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'||t.type==='checkbox'){if(t.dataset.t==='num'&&t.tagName==='SELECT'){}if(['biz.industry','status'].includes(t.dataset.k))renderList()}
+ if(t.dataset.t==='num'&&t.tagName==='INPUT'&&t.type!=='range'&&t.value&&!t.closest('.suf')&&t.closest('.pre')){const n=num(t.value);t.value=n?n.toLocaleString('en-AU'):''}
+ if(t.dataset.m)renderMain();
+});
+document.addEventListener('submit',e=>{if(e.target.id==='compform'){e.preventDefault();const f=new FormData(e.target),V=cur();const R=ST.research[V.id]=clone(ST.research[V.id])||{status:null,comps:[],market:{},valuationId:V.id};R.comps=R.comps||[];R.comps.push({id:'m'+Date.now(),desc:f.get('desc'),location:f.get('location'),when:f.get('when'),date:f.get('when')?new Date(f.get('when')+'-01').toLocaleDateString('en-AU',{month:'short',year:'numeric'}):'',status:f.get('status'),price:num(f.get('price')),earnings:num(f.get('earnings')),basis:f.get('basis'),url:f.get('url'),source:'Manual',decision:'yes'});R.updatedAt=Date.now();saveResearch(V.id);attachResearch();renderMain()}});
+document.addEventListener('click',e=>{onClick(e).catch(err=>{console.error(err);toast('Something went wrong. Refresh and try again.')})});
+async function onClick(e){
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,V=cur();
+ if(a==='new'){const nv=blankValuation(b.dataset.m);ST.list[nv.id]=nv;ST.cur=nv.id;ST.view='val';ST.tab='business';render();scheduleSave();setTimeout(()=>{const i=document.querySelector('[data-k="biz.name"]');if(i)i.focus()},50)}
+ if(a==='open'){ST.cur=b.dataset.id;ST.view='val';renderList();renderMain()}
+ if(a==='tab'){ST.tab=b.dataset.t;renderMain();window.scrollTo(0,0)}
+ if(a==='home'){ST.view='home';ST.cur=null;renderList();renderMain()}
+ if(a==='mults'){ST.view='mults';ST.cur=null;renderList();renderMain()}
+ if(a==='resetmult'){delete multOverrides[b.dataset.k];applyOverrides();saveOverrides();renderMain()}
+ if(a==='upgrade'){const q=V.quick;V.mode='full';['revenue'].forEach(()=>{});V.fin.revenue[2]=num(q.revenue);V.fin.dep[2]=num(q.dep);V.fin.int[2]=num(q.interest);V.fin.ownerPay[2]=num(q.ownerPay);const other=num(q.revenue)-num(q.netProfit)-num(q.dep)-num(q.interest)-num(q.ownerPay);V.fin.other[2]=other;if(num(q.oneOff))V.adj.push({label:'One-off and personal costs',sign:1,vals:[0,0,num(q.oneOff)],note:'From quick valuation'});V.assets.plant=num(q.plant);V.assets.stock=num(q.stock);V.weighting='latest';V.updated=Date.now();ST.tab='financials';renderMain();renderList();scheduleSave();toast('Upgraded. Latest year carried across; add the two earlier years and set weighting.')}
+ if(a==='dup'){const c=JSON.parse(JSON.stringify(strip(V)));c.id=newId();c.biz.name=(c.biz.name||'Untitled')+' (copy)';c.updated=Date.now();ST.list[c.id]=c;ST.cur=c.id;render();scheduleSave()}
+ if(a==='del'){modal(`<h3>Delete this valuation?</h3><p>${esc(V.biz.name||'Untitled')} will be removed for everyone. This can't be undone.</p><div class="row"><button class="btn" data-a="delok">Delete</button><button class="btn ghost" data-a="close">Cancel</button></div>`)}
+ if(a==='delok'){const id=ST.cur;delete ST.list[id];ST.cur=null;closeModal();render();try{if(DB){await DB.doc('valuations/'+id).delete();if(ST.research[id])await DB.doc('research/'+id).delete()}else localStorage.setItem('acq-vals',JSON.stringify(ST.list))}catch(_){toast('Could not delete from the workspace.')}}
+ if(a==='close')closeModal();
+ if(a==='addadj'){V.adj.push({label:b.dataset.l,sign:b.dataset.l==='Related-party rent to market'?-1:1,vals:[0,0,0],note:''});renderMain();scheduleSave()}
+ if(a==='deladj'){V.adj.splice(+b.dataset.i,1);renderMain();scheduleSave()}
+ if(a==='research'){const C=calc(V);const R=clone(ST.research[V.id])||{comps:[],market:{}};Object.assign(R,{status:'requested',requestedAt:Date.now(),updatedAt:Date.now(),valuationId:V.id,name:V.biz.name,industry:V.biz.industry,state:V.biz.state,location:V.biz.location,revenue:C.rev[2],ebitda:Math.round(C.fme),sde:Math.round(C.sdeM),desc:V.biz.desc||''});ST.research[V.id]=R;attachResearch();renderMain();renderList();b.disabled=true;const ok=await saveResearch(V.id);if(ok)toast('Research queued. Comparables will appear here for you to check.')}
+ if(a==='comp'){const R=ST.research[V.id]=clone(ST.research[V.id]);const c=R.comps[+b.dataset.i];c.decision=c.decision===b.dataset.d?null:b.dataset.d;saveResearch(V.id);attachResearch();renderMain();renderList()}
+ if(a==='delcomp'){const R=ST.research[V.id]=clone(ST.research[V.id]);R.comps.splice(+b.dataset.i,1);saveResearch(V.id);attachResearch();renderMain()}
+ if(a==='genpw'){const w=['harbour','granite','meadow','copper','summit','anchor','willow','ember','cedar','orbit','falcon','delta'];const p=w[Math.floor(Math.random()*w.length)]+'-'+w[Math.floor(Math.random()*w.length)]+'-'+(100+Math.floor(Math.random()*900));V.report.password=p;renderMain();scheduleSave()}
+ if(a==='preview'){const C=calc(V),D=deals(V,C);modal(`<div class="row between"><h3>Report preview.</h3><button class="btn ghost" data-a="close">Close</button></div><iframe class="pv" title="Report preview"></iframe>`,'wide');const f=$('#modal iframe');f.srcdoc=standalone(V,C,D,null)}
+ if(a==='export'||a==='copyhtml'){const pw=(V.report.password||'').trim();if(pw.length<8){toast('Set a password of at least 8 characters first.');return}const C=calc(V),D=deals(V,C);if(!(C.fme>0)){toast('Add the numbers before exporting.');return}
+  const html=await lockedPage(V,C,D,pw);const fn='Acquired-valuation-'+(V.biz.name||'business').replace(/[^A-Za-z0-9]+/g,'-')+'.html';
+  if(a==='export'){if(DL){try{await DL.save({filename:fn,data:html});V.status=V.status==='Draft'?'Ready to send':V.status;scheduleSave();toast('Downloaded '+fn)}catch(err){toast('Download declined. Use Copy instead.')}}else toast('Downloads are not available here. Use Copy instead.')}
+  else{try{await navigator.clipboard.writeText(html);toast('Locked page HTML copied. Paste it into a GHL custom code block or save as .html')}catch(err){modal(`<h3>Copy the HTML.</h3><textarea class="pv" rows="12">${esc(html)}</textarea><button class="btn ghost" data-a="close">Close</button>`)}}}
+ if(a==='draft'){draftWithClaude(b)}
+}
+function modal(h,cls){$('#modal').innerHTML=`<div class="mbg" data-a="close"></div><div class="mbox ${cls||''}">${h}</div>`;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
+
+/* ---------- Claude drafting ---------- */
+async function draftWithClaude(btn){
+ const V=cur(),C=calc(V),D=deals(V,C),an=autoNotes(V,C);
+ btn.disabled=true;btn.textContent='Drafting…';
+ const facts={business:V.biz,howItRuns:{ownerHours:V.quick.hours,manager:V.quick.manager,recurringPct:V.quick.recurring,topCustomerPct:V.quick.topCust,leaseYears:V.quick.leaseYears,records:V.quick.records},
+  numbers:{revenueLatest:C.rev[2],maintainableEBITDA:Math.round(C.fme),ownerEarningsSDE:Math.round(C.sdeM),multiple:+C.mult.toFixed(2),industryBand:C.rng,low:C.low,high:C.high,asking:C.ask,walkAway:C.walk,stock:C.stock,threeYearAdjEBITDA:V.mode==='full'?C.adjE.map(Math.round):null},
+  factors:FACTORS.map(([k,l])=>({factor:l,score:num(V.factors[k].v),note:V.factors[k].note||an[k]})),terms:V.terms,industryNote:C.I.note,market:V._market&&V._market.summary||'',confirmedComparables:C.comps.map(x=>({desc:x.c.desc,location:x.c.location,price:x.c.price,earnings:x.c.earnings,basis:x.c.basis,status:x.c.status})),calls:V.calls||''};
+ const keys=V.mode==='full'?'summary, business, industry, strategy, assumptions':'summary, business, industry, strategy';
+ const prompt=`You are a senior Australian business broker at Acquired writing sections of a valuation report for the business owner. Use only the facts below; never invent figures, customers or history. Write in Australian English, plain words, short sentences, respectful and direct. Never use em dashes. Avoid hype and phrases like "unlock", "seamless", "game-changer", "no fluff". Do not promise finance; grades are indicative and the lender makes the final call. Do not name any bank.
+Return JSON only with string fields: ${keys}.
+- summary: 2 short paragraphs. The likely range, asking price and the two or three things that most drive the value.
+- business: 1 to 2 paragraphs describing the business from the facts.
+- industry: 1 paragraph on the market for businesses like this and what buyers look for, using the industry note, market summary and comparables if any.
+- strategy: ${V.mode==='full'?'1 to 2 paragraphs: sale approach through Acquired\'s private marketplace with sealed bids from NDA-signed buyers, timing, and how the owner\'s terms (handover, vendor finance, earn-out) help.':'1 paragraph: what happens next to firm up the price (full review of accounts) and how a sale through Acquired works.'}
+${V.mode==='full'?'- assumptions: 5 to 7 material assumptions, one per line separated by \\n.':''}
+FACTS: ${JSON.stringify(facts)}`;
+ try{
+  let out;if(SAMPLE.json){out=await SAMPLE.json(prompt,{modelTier:'default'})}else{const r=await SAMPLE(prompt,{modelTier:'default'});out=JSON.parse(r.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+  V.report.sections=V.report.sections||{};Object.keys(out||{}).forEach(k=>{if(typeof out[k]==='string')V.report.sections[k]=out[k].replace(/—|–/g,', ')});
+  V.updated=Date.now();scheduleSave();renderMain();toast('Drafted. Read and edit before sending.');
+ }catch(err){btn.disabled=false;btn.textContent='Draft with Claude';toast(err&&err.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Could not draft right now.')}
+}
+
+/* ---------- export ---------- */
+const FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">';
+function standalone(V,C,D){return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${FONTS}<style>body{margin:0}${reportCSS()}</style></head><body>${reportBody(V,C,D)}</body></html>`}
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function lockedPage(V,C,D,pw){
+ const enc=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=250000;
+ const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+ const payload=JSON.stringify({css:reportCSS(),html:reportBody(V,C,D)});
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(payload));
+ const name=esc(V.biz.name||'your business');
+ return `<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Acquired. Confidential valuation</title>${FONTS}
+<style>
+#acq-gate{min-height:100vh;margin:0;background:#0E3B2E;color:#F4F1EA;font-family:'Instrument Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:24px;box-sizing:border-box}
+#acq-gate svg{position:absolute;right:-160px;bottom:-200px;width:520px;height:520px}
+#acq-gate .box{position:relative;max-width:460px;width:100%}
+#acq-gate .logo{font-family:'Geist',sans-serif;font-weight:700;letter-spacing:-0.035em;font-size:30px;display:inline-flex;align-items:baseline}
+#acq-gate .logo i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#C6F25E;margin-left:.05em}
+#acq-gate h1{font-family:'Geist',sans-serif;font-weight:600;letter-spacing:-0.03em;font-size:44px;line-height:1.02;margin:48px 0 14px}
+#acq-gate p{color:#A9BDB4;font-size:17px;line-height:1.6;margin:0 0 28px}
+#acq-gate .lab{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A9BDB4;display:block;margin-bottom:8px}
+#acq-gate input{width:100%;box-sizing:border-box;height:52px;border-radius:99px;border:1.5px solid #A9BDB4;background:transparent;color:#F4F1EA;padding:0 22px;font:inherit;font-size:17px}
+#acq-gate input:focus{outline:2px solid #C6F25E;border-color:#C6F25E}
+#acq-gate button{margin-top:14px;width:100%;height:52px;border-radius:99px;border:0;background:#C6F25E;color:#0A1A15;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+#acq-gate .err{color:#C6F25E;min-height:24px;margin-top:12px;font-size:15px}
+#acq-gate .tag{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#A9BDB4;margin-top:28px}
+#acq-gate .tag:before{content:'';width:8px;height:8px;border-radius:50%;background:#C6F25E}
+body{margin:0}
+</style></head><body>
+<div id="acq-gate"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#C6F25E" opacity=".95"/></svg><form class="box" id="acq-f"><span class="logo">Acquired<i></i></span><h1>Your valuation for ${name}.</h1><p>This report is confidential. Enter the password we sent you to open it.</p><label><span class="lab">Password</span><input id="acq-p" type="password" autocomplete="current-password" required></label><button type="submit">Open report</button><div class="err" id="acq-e" role="alert"></div><div class="tag">Confidential. Prepared for the owner only.</div></form></div>
+<div id="acq-report"></div>
+<script>
+(function(){var P={s:"${b64(salt)}",i:"${b64(iv)}",c:"${b64(ct)}",n:${it}};
+function u(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+document.getElementById('acq-f').addEventListener('submit',async function(e){e.preventDefault();var err=document.getElementById('acq-e');err.textContent='Opening…';
+try{var enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(document.getElementById('acq-p').value),'PBKDF2',false,['deriveKey']);
+var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(P.i)},key,u(P.c));var d=JSON.parse(new TextDecoder().decode(pt));
+var host=document.getElementById('acq-report'),root=host.attachShadow?host.attachShadow({mode:'open'}):host;root.innerHTML='<style>'+d.css+'</style>'+d.html;
+root.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(ev){var t=root.getElementById?root.getElementById(a.getAttribute('href').slice(1)):root.querySelector(a.getAttribute('href'));if(t){ev.preventDefault();t.scrollIntoView({behavior:'smooth'})}})});
+document.getElementById('acq-gate').remove();window.scrollTo(0,0);
+}catch(x){err.textContent='That password did not work. Check the message we sent you.'}});})();
+<\/script></body></html>`;
+}
+boot();
+</script>
+</body></html>
